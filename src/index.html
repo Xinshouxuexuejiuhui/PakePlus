@@ -1,0 +1,4737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>车辆数据智能管理系统 - Crafted By Dapeng Studio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+body{padding:14px;background:#f0f2f5;font-size:14px;color:#333;}
+/*头部卡片美化，柔和阴影圆角 */
+.header{
+    width:100%;
+    margin:0 auto 20px;
+    padding:20px 20px 12px;
+    border-radius:20px;
+    background: linear-gradient(135deg,#2b3a55 0%,#415a77 100%);
+    box-shadow:0 8px 24px rgba(43, 58, 85, 0.22);
+    color:#fff;
+    text-align:center;
+}
+.header{overflow:hidden;}
+.header h1{
+    font-size:clamp(15px,4.6vw,28px);
+    font-weight:700;
+    margin:0 0 6px 0;
+    letter-spacing:1px;
+    line-height:1.4;
+    white-space:nowrap;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.header p{
+    font-size:clamp(12px,3.2vw,18px);
+    opacity:0.9;
+    margin:0;
+    line-height:1.4;
+    white-space:nowrap;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.header .header-sign{
+    font-size:clamp(11px,2.8vw,14px);
+    opacity:0.75;
+    letter-spacing:1px;
+}
+/* 试用 / 授权状态角标 */
+.auth-badge-inline{
+    display:none;
+    flex:none;
+    margin-left:2px;
+    padding:2px 8px;
+    border-radius:6px;
+    font-size:clamp(9px,2.4vw,12px);
+    font-weight:700;
+    white-space:nowrap;
+    cursor:pointer;
+}
+.auth-badge-inline.trial{ display:inline-block; background:#fef3c7; color:#92400e; }
+.auth-badge-inline.active{ display:inline-block; background:#dbeafe; color:#1e40af; }
+.auth-badge-inline.expired{ display:inline-block; background:#fef2f2; color:#b91c1c; }
+/*模式切换按钮美化 */
+.mode-row{margin-bottom:18px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:nowrap;}
+.mode-row button{
+    flex:1 1 0;
+    min-width:0;
+    padding:12px 6px;
+    border:none;
+    border-radius:14px;
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:600;
+    line-height:1.3;
+    box-shadow:0 4px 12px rgba(0,0,0,0.12);
+    transition:all 0.2s ease;
+}
+.mode-row button:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,0.16);}
+.mode-row button:active{transform:scale(0.96);}
+/* 当前选中模式高亮，其余模式稍暗 */
+.mode-row button{opacity:0.55;}
+.mode-row button.mode-active{
+    opacity:1;
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.28),0 0 0 2px rgba(255,255,255,0.9) inset;
+    filter:brightness(1.08);
+}
+.STYLE3 {background:#2563eb;}
+.STYLE4 {background:#16a34a;}
+.STYLE5 {background:#9333ea;}
+
+.car-select-row{margin-bottom:16px;}
+.car-select-row label{
+    font-weight:bold;
+    display:block;
+    margin-bottom:8px;
+    font-size:17px;
+    color:#1f2937;
+}
+/*美化提示文字：注：只输入红色部分内容即可 */
+.select-top-row{
+    display:flex;align-items:center;gap:8px;
+    flex-wrap:nowrap;white-space:nowrap;overflow:hidden;
+}
+.tip-badge-row{
+    display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;
+    flex-wrap:nowrap;white-space:nowrap;overflow:hidden;
+}
+.tip-inline{
+    flex:1 1 auto;min-width:0;
+    font-size:clamp(10px,2.6vw,15px);
+    color:#b45309;
+    background-color:#fffbeb;
+    padding:3px 8px;
+    border-radius:6px;
+    margin-left:12px;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+}
+/* 车辆选择标题 */
+.car-select-row .select-title{
+    display:inline-block;
+    flex:none;
+    background:#16a34a;
+    color:#fff;
+    padding:8px 14px;
+    border-radius:12px;
+    font-size:clamp(13px,3.2vw,16px);
+    font-weight:bold;
+    letter-spacing:1px;
+    box-shadow:0 3px 8px rgba(22,163,74,0.25);
+    white-space:nowrap;
+}
+/* 车辆选择行：同一行，不换行，空间不足自适应缩小 */
+.car-select-row .select-line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:nowrap !important;
+    padding-bottom:6px;
+}
+.car-select-row select{
+    flex:1 1 0;
+    min-width:0;
+    width:auto;
+    height:46px;
+    padding:11px 34px 11px 14px;
+    font-size:clamp(13px,3.4vw,16px);
+    font-weight:600;
+    color:#1f2937;
+    border:1.5px solid #2563eb;
+    border-radius:12px;
+    background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+    appearance:none;
+    -webkit-appearance:none;
+    transition:border-color 0.2s,box-shadow 0.2s;
+}
+.car-select-row select:hover{border-color:#1d4ed8;box-shadow:0 4px 10px rgba(37,99,235,0.15);}
+.car-select-row select:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(37,99,235,0.18);}
+.car-select-row .inline-btn{
+    display:flex;
+    gap:8px;
+    flex-wrap:nowrap !important;
+    flex:0 1 auto;
+    min-width:0;
+}
+.car-select-row .inline-btn button{
+    flex:1 1 0;
+    min-width:0;
+    white-space:nowrap;
+}
+/*缩小 删除当前车辆、清空当前车辆记录按钮，美化hover */
+.btn-del-car{
+    background:#4b5563;
+    padding:9px 12px;
+    font-size:13px;
+    border-radius:8px;
+    border:none;color:#fff;cursor:pointer;transition:0.2s;
+}
+.btn-del-car:hover{background:#374151;}
+.btn-clear{
+    background:#fbbf24;
+    color:#1f2937;
+    padding:9px 12px;
+    font-size:13px;
+    border-radius:8px;
+    border:none;cursor:pointer;transition:0.2s;
+}
+.btn-clear:hover{background:#f59e0b;}
+
+/* =====油车布局样式 ===== */
+.fuel-input-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+/*缩小结果格子，元/公里、升/公里、升/百公里 */
+.fuel-result-row{display:grid;grid-template-columns:0.72fr 0.72fr 0.72fr;gap:8px;margin-bottom:18px;}
+/* =====电车布局样式 ===== */
+.ev-input-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.ev-result-row{display:grid;grid-template-columns:0.72fr 0.72fr 0.72fr;gap:8px;margin-bottom:18px;}
+/* =====插混布局样式 ===== */
+.phev-line1,.phev-line2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.phev-line3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.phev-result-row{display:grid;grid-template-columns:0.72fr 0.72fr 0.72fr 0.72fr 0.72fr 0.72fr;gap:8px;margin-bottom:18px;}
+
+/* =====维修保养布局样式 ===== */
+.repair-input-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.repair-save-row{margin-bottom:16px;}
+.repair-save-row .btn-save{
+    width:100%;
+    padding:16px 14px;
+    font-size:17px;
+    font-weight:bold;
+    border-radius:14px;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+    background:#dc2626;
+    box-shadow:0 4px 14px rgba(220, 38, 38,0.25);
+    transition:all 0.2s;
+}
+.repair-save-row .btn-save:hover{transform:translateY(-2px);}
+.repair-table-wrap{margin-bottom:18px;}
+
+/* ===== 保养/年审/保险提醒设置面板（新增） ===== */
+.remind-panel{background:#fff;border:1.5px solid #dbeafe;border-radius:14px;padding:14px;margin-bottom:16px;}
+.remind-panel-title{font-size:15px;font-weight:700;color:#1f2937;margin-bottom:12px;text-align:center;letter-spacing:1px;}
+.remind-grid{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;align-items:stretch;}
+.remind-grid .input-cell,.remind-grid .remind-status-cell{flex:1 1 0;min-width:0;}
+.remind-grid.phev .input-cell,.remind-grid.phev .remind-status-cell{flex:1 1 30%;}
+.remind-status-cell{text-align:center;}
+.remind-status-cell label{display:block;white-space:nowrap;line-height:1.3;padding:10px 4px;font-size:clamp(10px,2.6vw,13px);text-align:center;border-radius:10px;min-height:auto;}
+.remind-status-line{font-size:clamp(9px,2.4vw,12px);line-height:1.45;white-space:normal;overflow-wrap:anywhere;}
+.remind-status-badge{display:inline-block;white-space:nowrap;font-weight:700;font-size:clamp(10px,2.6vw,13px);line-height:1.3;padding:4px 10px;border-radius:999px;margin-bottom:4px;}
+.remind-grid .input-cell input,.remind-grid .remind-status{font-size:clamp(10px,2.8vw,14px);}
+.remind-grid .input-cell input{white-space:nowrap;}
+.remind-panel .input-cell label{
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    min-height:auto;line-height:1.3;padding:10px 4px;
+    font-size:clamp(10px,2.6vw,13px);text-align:center;
+}
+.remind-panel .label-brown label{background:#8B4513 !important;}
+.remind-panel .label-purple label{background:#9333ea !important;}
+.remind-panel .label-green label{background:#16a34a !important;}
+.remind-panel input{text-align:center;}
+.remind-panel input[type="date"]{color:#1f2937;text-align:center;}
+.remind-notice{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+.remind-msg{padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.6;}
+.remind-msg.warn{background:#fff2cc;border:1px solid #fcd34d;color:#92400e;}
+.remind-msg.expired{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
+.remind-msg.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;}
+.remind-status{
+    width:100%;height:42px;min-height:42px;margin-top:8px;border:1px solid #d1d5db;border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;
+    font-size:clamp(10px,2.6vw,12px);color:#6b7280;background:#f9fafb;padding:0 8px;line-height:1.4;box-sizing:border-box;
+}
+/* 状态栏随状态变色：正常绿 / 临期橙 / 超期红 */
+.remind-status.st-ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+.remind-status.st-warn{background:#fff7ed;border-color:#fdba74;color:#c2410c;}
+.remind-status.st-expired{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+.remind-status-badge.st-ok{background:#dcfce7;color:#166534;}
+.remind-status-badge.st-warn{background:#ffedd5;color:#c2410c;}
+.remind-status-badge.st-expired{background:#fee2e2;color:#b91c1c;}
+.remind-status-line.ok{color:#166534;}
+.remind-status-line.warn{color:#c2410c;}
+.remind-status-line.expired{color:#b91c1c;font-weight:700;}
+/* 全局到期提醒弹窗 */
+.remind-alert-mask{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px;}
+.remind-alert-box{background:#fff;width:100%;max-width:380px;border-radius:16px;padding:22px;box-shadow:0 8px 28px rgba(0,0,0,0.2);}
+.remind-alert-box h3{font-size:18px;text-align:center;margin-bottom:14px;color:#1f2937;}
+.remind-alert-body{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;}
+.remind-alert-item{padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.6;}
+.remind-alert-item.warn{background:#fff2cc;border:1px solid #fcd34d;color:#92400e;}
+.remind-alert-item.expired{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
+.remind-alert-item .ra-car{font-weight:700;margin-bottom:2px;}
+.remind-alert-item .ra-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
+.ra-go-btn{flex:0 0 auto;padding:7px 14px;border:none;border-radius:9px;background:#2563eb;color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.ra-go-btn:active{transform:scale(0.96);}
+.remind-alert-disclaimer{margin-top:14px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:12px;line-height:1.6;text-align:center;}
+.remind-alert-tip{margin-top:14px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12px;line-height:1.6;}
+.remind-alert-btn{width:100%;margin-top:16px;padding:13px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:700;cursor:pointer;}
+.remind-alert-btn:active{transform:scale(0.98);}
+/* 底部操作栏：远离输入区，防止误触 */
+.bottom-action-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;margin:16px 0 14px;}
+.ba-btn{flex:0 0 auto;min-width:0;padding:8px 12px;border:none;border-radius:9px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.12);}
+.ba-btn:active{transform:scale(0.97);}
+.ba-danger{background:#dc2626;}
+.ba-clear{background:#dc2626;}
+/* 提醒条目内的办结小按钮 */
+.remind-msg{display:flex;align-items:center;gap:10px;}
+.remind-msg span.txt{flex:1;}
+.remind-done-btn{flex:0 0 auto;border:none;background:#16a34a;color:#fff;font-size:12px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+.remind-done-btn:active{transform:scale(0.96);}
+/* 误触提示条 */
+.ui-toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:rgba(17,24,39,0.92);color:#fff;font-size:14px;padding:12px 18px;border-radius:10px;z-index:1200;display:none;max-width:80%;text-align:center;line-height:1.5;}
+.danger-msg{font-size:14px;color:#374151;line-height:1.7;margin-bottom:20px;}
+.danger-msg .warn-line{color:#b91c1c;font-weight:700;}
+
+.input-cell{text-align:center;display:flex;flex-direction:column;min-width:0;}
+.input-cell label{
+    display:block;
+    background:#dc2626;
+    color:#fff !important;
+    padding:8px 3px;
+    font-weight:bold;
+    border-radius:10px;
+    text-align:center;
+    min-height:48px;
+    line-height:1.3;
+    box-shadow:0 3px 8px rgba(220, 38, 38,0.15);
+    font-size:clamp(11px,2.8vw,13px);
+}
+.input-cell.label-green label{
+    background:#16a34a !important;
+}
+/* 维保录入标签：单行显示，随屏宽自动缩小不换行 */
+#repairWrap .input-cell label{
+    white-space:nowrap;
+    min-height:auto;
+    line-height:1.2;
+    padding:8px 2px;
+    font-size:clamp(7px,2vw,12px);
+    overflow:hidden;
+}
+.input-cell input{
+    width:100%;
+    height:42px;
+    padding:0 8px;
+    font-size:clamp(13px,3.4vw,16px);
+    line-height:1.4;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    margin-top:8px;
+    background:#fff;
+    box-sizing:border-box;
+    transition:border-color 0.2s;
+}
+.input-cell input:focus{outline:none;border-color:#2563eb;}
+.input-cell select{
+    width:100%;
+    height:42px;
+    padding:0 30px 0 8px;
+    font-size:clamp(13px,3.4vw,16px);
+    line-height:1.4;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    margin-top:8px;
+    background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 10px center;
+    background-size:14px;
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+    box-sizing:border-box;
+    transition:border-color 0.2s;
+}
+.input-cell select:focus{outline:none;border-color:#2563eb;}
+/* ===== 自定义下拉框（与输入框同高、文字居中） ===== */
+.custom-select{position:relative;margin-top:8px;}
+.cs-btn{
+    width:100%;
+    height:42px;
+    padding:0 30px 0 8px;
+    font-size:clamp(13px,3.4vw,16px);
+    line-height:1.4;
+    text-align:center;
+    color:#1f2937;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 10px center;
+    background-size:14px;
+    box-sizing:border-box;
+    cursor:pointer;
+    transition:border-color 0.2s;
+}
+.cs-btn:hover{border-color:#2563eb;}
+.cs-options{
+    position:absolute;
+    top:48px;
+    left:0;
+    right:0;
+    background:#fff;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    box-shadow:0 6px 16px rgba(0,0,0,0.12);
+    z-index:30;
+    overflow:hidden;
+    display:none;
+}
+.cs-option{
+    padding:12px 10px;
+    font-size:16px;
+    text-align:center;
+    cursor:pointer;
+}
+.cs-option:hover{background:#f3f4f6;}
+.custom-select.open .cs-options{display:block;}
+/* 隐藏数字输入框自带的上下步进箭头，仅保留手动输入 */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+}
+input[type=number]{
+    -moz-appearance:textfield;
+    appearance:textfield;
+}
+input[readonly]{background:#f9fafb;}
+.res-cell{
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:8px 4px;
+    color:#fff;
+    font-weight:bold;
+    font-size:clamp(10px,2.6vw,12px);
+    border-radius:10px;
+    line-height:1.3;
+    box-shadow:0 4px 10px rgba(0,0,0,0.12);
+    min-width:0;
+}
+.c1{background:#16a34a;}
+.c2{background:#facc15;color:#1f2937;}
+.c3{background:#2563eb;}
+.c4{background:#9333ea;}
+
+/*导出按钮：强制同一行，窄屏横向滚动，不换行 */
+.btn-group{
+    display:flex;
+    flex-wrap:nowrap !important;
+    gap:8px;
+    justify-content:center;
+    overflow-x:auto;
+    padding-bottom:6px;
+    margin-bottom:16px;
+}
+.btn-group button{
+    flex:1 1 0;
+    min-width:0;
+    padding:10px 6px;
+    font-size:clamp(11px,2.6vw,13px);
+    white-space:nowrap;
+    border:none;
+    border-radius:10px;
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    transition:all 0.2s;
+}
+.btn-group button:hover{transform:translateY(-2px);}
+.btn-group button:active{transform:scale(0.96);}
+.btn-excel{background:#16a34a;}
+.btn-txt{background:#f97316;}
+.btn-json{background:#2563eb;}
+.btn-in{background:#9333ea;}
+
+.btn-save{background:#dc2626;transition: all 0.25s;}
+.save-row{display:flex;margin-bottom:16px;}
+.save-row .btn-save{
+    width:100%;
+    padding:20px 14px;
+    font-size:19px;
+    font-weight:bold;
+    border-radius:14px;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(220, 38, 38,0.25);
+}
+.save-row .btn-save:hover{transform:translateY(-2px);}
+@keyframes shineFlash{
+  0%{box-shadow:0 0 6px #ef4444;}
+  50%{box-shadow:0 0 20px #ef4444,0 0 32px #f87171;}
+  100%{box-shadow:0 0 6px #ef4444;}
+}
+.btn-save.flash-active{
+  animation: shineFlash 0.8s infinite;
+}
+.record-filter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 10px;}
+.record-filter-row h3{margin:0;font-size:17px;color:#1f2937;}
+.record-filter-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+.record-filter-controls select,.record-filter-controls input{height:44px;border:1px solid #d1d5db;border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:#1f2937;white-space:nowrap;text-align:center;text-align-last:center;}
+.record-filter-controls option{text-align:center;}
+.record-filter-controls select{min-width:112px;}
+.record-filter-controls select#filterMonth{min-width:86px;}
+.record-filter-controls select#filterYear{min-width:96px;}
+@media (max-width:500px){
+    .record-filter-row{align-items:center;}
+    .record-filter-controls{justify-content:flex-end;}
+    .record-filter-controls select{min-width:96px;}
+    .record-filter-controls select#filterMonth{min-width:80px;}
+    .record-filter-controls input{flex:1;min-width:88px;}
+}
+.total-bar{
+    background:#ffffff;
+    padding:16px;
+    text-align:center;
+    border-radius:12px;
+    margin-bottom:16px;
+    font-size:14px;
+    line-height:1.7;
+    box-shadow:0 2px 10px rgba(0,0,0,0.06);
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+    background:#fff;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,0.06);
+}
+th,td{border:1px solid #e5e7eb;padding:10px 4px;text-align:center;vertical-align:middle;}
+th{background:#f3f4f6;font-weight:bold;font-size:12px;}
+/* ==========车牌号牌样式，宽度跟随文字自动随动 ========== */
+.badge-car{
+    display:inline-block;
+    padding:4px 8px;
+    border-radius:6px;
+    font-weight:bold;
+    font-size:11px;
+    letter-spacing:1px;
+    white-space:nowrap;
+}
+.badge-car.fuel{
+    background:#1d4ed8;
+    color:#ffffff;
+    border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.12);
+}
+.badge-car.newenergy{
+    background:#22c55e;
+    color:#000000;
+    border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.12);
+}
+.badge-car.repair{
+    background:linear-gradient(135deg,#b45309,#92400e);
+    color:#ffffff;
+    border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,0.12);
+}
+th.car-no-header,
+td:has(.badge-car) {
+    width: 110px;
+}
+th:last-child,td:last-child{
+    width:72px;
+    white-space:nowrap;
+}
+th.car-no-header{
+    font-size:12px;
+}
+.del-btn{
+    background:#dc2626 !important;
+    color:#fff;
+    border:none;
+    padding:5px 10px;
+    font-size:11px;
+    border-radius:5px;
+    cursor:pointer;
+    transition:0.2s;
+    white-space:nowrap;
+    min-width:52px;
+    display:inline-block;
+}
+.del-btn:hover{background:#b91c1c !important;}
+.note{
+    margin-top:14px;
+    font-size:12px;
+    color:#4b5563;
+    line-height:1.6;
+    background:#ffffff;
+    padding:16px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.hide{display:none !important;}
+/*弹窗样式 */
+.modal-mask{
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,0.6);
+    z-index:999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+}
+.modal-box{
+    background:#fff;
+    padding:26px;
+    border-radius:16px;
+    width:100%;
+    max-width:360px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+.modal-box h4{margin-bottom:16px;font-size:18px;color:#1f2937;}
+.modal-box input{
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+.modal-box input:focus{outline:none;border-color:#2563eb;}
+.modal-btn-wrap{display:flex;gap:14px;}
+.modal-btn-wrap button{flex:1;padding:13px;font-size:16px;border-radius:10px;border:none;cursor:pointer;}
+.scope-btn-wrap{display:flex;flex-direction:column;gap:12px;}
+.scope-btn-wrap button{padding:13px;font-size:16px;border-radius:10px;border:none;cursor:pointer;}
+.del-btn1 {background:#dc2626 !important;color:#fff;border:none;padding:6px 10px;font-size:13px;border-radius:6px;cursor:pointer;}
+.STYLE17 {background: #9333ea; font-size: clamp(12px,2.9vw,16px); padding: 9px 10px; white-space:nowrap;}
+.STYLE26 {
+	background: #16a34a;
+	font-size: 18px;
+	font-family: Geneva, Arial, Helvetica, sans-serif;
+	font-weight: bold;
+}
+/* ==================== 高端化整体美化（覆盖层） ==================== */
+:root{
+    --navy:#1f2d4d;
+    --navy-2:#3b5278;
+    --blue:#2563eb;
+    --green:#16a34a;
+    --ink:#1f2937;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --bg:#eef1f7;
+    --card:#ffffff;
+}
+body{
+    background:linear-gradient(165deg,#eef1f7 0%,#e6ebf3 100%);
+    color:var(--ink);
+    max-width:1080px;
+    margin:0 auto;
+    padding:16px;
+}
+/* 头部 */
+.header{
+    background:linear-gradient(135deg,#1f2d4d 0%,#3b5278 100%);
+    border-radius:24px;
+    padding:20px 22px 12px;
+    box-shadow:0 18px 40px rgba(31,45,77,0.28);
+    border:1px solid rgba(255,255,255,0.08);
+}
+.header h1{letter-spacing:1.5px;font-weight:800;}
+.header p{opacity:0.85;letter-spacing:0.5px;}
+/* 模式切换 */
+.mode-row{gap:10px;}
+.mode-row button{
+    flex:1 1 0;
+    min-width:0;
+    border-radius:16px;
+    padding:12px 6px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    box-shadow:0 6px 16px rgba(15,23,42,0.18);
+}
+.STYLE3{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.STYLE4{background:linear-gradient(135deg,#16a34a,#15803d);}
+.STYLE5{background:linear-gradient(135deg,#9333ea,#7e22ce);}
+.STYLE6{background:linear-gradient(135deg,#b45309,#92400e);}
+/* 车辆选择卡片 */
+.car-select-row label{color:var(--ink);}
+.car-select-row .select-title{
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(22,163,74,0.28);
+}
+.car-select-row select{
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    box-shadow:0 2px 8px rgba(15,23,42,0.06);
+}
+.STYLE17{
+    flex:1 1 0;
+    min-width:0;
+    border-radius:12px !important;
+    font-weight:600;
+    background:linear-gradient(135deg,#9333ea,#7e22ce) !important;
+    box-shadow:0 3px 10px rgba(147,51,234,0.25);
+}
+/* 输入区卡片化 */
+.fuel-input-row,.ev-input-row,.phev-line1,.phev-line2,.repair-input-row{
+    background:var(--card);
+    border-radius:18px;
+    padding:16px;
+    gap:12px;
+    box-shadow:0 3px 14px rgba(15,23,42,0.07);
+}
+.phev-line3{gap:12px;}
+/* 标签 */
+.input-cell label{
+    background:linear-gradient(135deg,#e0443e,#c81e1e);
+    color:#fff !important;
+    border-radius:12px;
+    box-shadow:0 3px 10px rgba(200,30,30,0.18);
+    letter-spacing:0.3px;
+}
+.input-cell.label-green label{
+    background:linear-gradient(135deg,#22a45a,#15803d) !important;
+}
+/* 输入框与下拉 */
+.input-cell input,.cs-btn{
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#fdfdfe;
+    transition:border-color 0.2s,box-shadow 0.2s;
+}
+.input-cell input:hover,.cs-btn:hover{border-color:#c3cfdd;}
+.input-cell input:focus,.cs-btn:focus{
+    outline:none;
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(37,99,235,0.15);
+}
+/* 结果格子 */
+.res-cell{
+    border-radius:14px;
+    box-shadow:0 5px 14px rgba(15,23,42,0.14);
+    letter-spacing:0.3px;
+}
+.c1{background:linear-gradient(135deg,#16a34a,#15803d);}
+.c2{background:linear-gradient(135deg,#facc15,#eab308);color:#1f2937;}
+.c3{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.c4{background:linear-gradient(135deg,#9333ea,#7e22ce);}
+/* 汇总条 */
+.total-bar{
+    background:var(--card);
+    border-left:4px solid var(--blue);
+    border-radius:16px;
+    box-shadow:0 3px 14px rgba(15,23,42,0.07);
+    text-align:center;
+}
+/* 表格 */
+table{
+    border-radius:16px;
+    box-shadow:0 3px 14px rgba(15,23,42,0.07);
+    border:1px solid var(--line);
+}
+th{
+    background:#eef2f7;
+    color:#334155;
+    letter-spacing:0.3px;
+}
+td{border-color:#edf1f6;}
+tbody tr:nth-child(even){background:#f8fafc;}
+tbody tr:hover{background:#eef4ff;}
+/* 车牌徽章 */
+.badge-car{border-radius:8px;letter-spacing:1px;}
+.badge-car.fuel{background:linear-gradient(135deg,#1d4ed8,#1e40af);}
+.badge-car.newenergy{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;}
+.badge-car.repair{background:linear-gradient(135deg,#b45309,#92400e);color:#fff;}
+/* 保存按钮 */
+.save-row .btn-save{
+    background:linear-gradient(135deg,#e0443e,#c81e1e);
+    border-radius:16px;
+    box-shadow:0 8px 20px rgba(200,30,30,0.28);
+}
+.repair-save-row .btn-save{
+    background:linear-gradient(135deg,#e0443e,#c81e1e);
+    border-radius:16px;
+    box-shadow:0 8px 20px rgba(200,30,30,0.28);
+}
+/* 导出按钮 */
+.btn-group button{border-radius:12px;font-weight:600;}
+.btn-excel{background:linear-gradient(135deg,#16a34a,#15803d);}
+.btn-txt{background:linear-gradient(135deg,#f97316,#ea580c);}
+.btn-json{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.btn-in{background:linear-gradient(135deg,#9333ea,#7e22ce);}
+/* 备注说明卡 */
+.note{
+    background:var(--card);
+    border-radius:16px;
+    color:var(--muted);
+}
+/* 弹窗 */
+.modal-box{border-radius:20px;}
+.modal-box input{border-radius:12px;}
+@media (max-width:500px){
+    body{padding:10px;}
+    .mode-row{gap:6px;}
+    .mode-row button{font-size:12px;padding:10px 2px;border-radius:12px;}
+    .btn-group{gap:6px;}
+    .btn-group button{font-size:11px;padding:8px 2px;border-radius:10px;}
+    .fuel-input-row,.ev-input-row,.phev-line1,.phev-line2,.repair-input-row{gap:6px;padding:10px;}
+    .phev-line3{gap:6px;}
+    .select-line{gap:6px;}
+    .car-select-row .inline-btn{gap:6px;}
+    .tip-inline{margin-left:6px;padding:2px 6px;}
+    .input-cell label{padding:6px 2px;min-height:42px;}
+    .res-cell{padding:6px 2px;}
+}
+
+/* ===== 离线一机一码认证 + 一天试用（不改动原有业务逻辑） ===== */
+#authMask{
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;
+    background:linear-gradient(165deg,#1f2d4d 0%,#3b5278 100%);
+    padding:24px;display:none;overflow-y:auto;
+}
+#authMask .auth-box{
+    position:relative;
+    max-width:420px;margin:12vh auto 0;background:#fff;border-radius:18px;
+    padding:26px 22px;box-shadow:0 18px 40px rgba(0,0,0,0.25);
+}
+.auth-close{
+    position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;
+    background:#f1f5f9;color:#334155;border-radius:50%;font-size:20px;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.auth-close:active{transform:scale(0.95);}
+#offlineMask{
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;
+    background:linear-gradient(165deg,#1f2d4d 0%,#3b5278 100%);
+    padding:24px;display:none;overflow-y:auto;
+}
+#offlineMask .auth-box{
+    max-width:420px;margin:12vh auto 0;background:#fff;border-radius:18px;
+    padding:26px 22px;box-shadow:0 18px 40px rgba(0,0,0,0.25);
+}
+#bootMask{
+    position:fixed;top:0;left:0;right:0;bottom:0;z-index:99998;
+    background:linear-gradient(165deg,#1f2d4d 0%,#3b5278 100%);
+    display:flex;align-items:center;justify-content:center;color:#e2e8f0;
+    font-size:15px;letter-spacing:1px;
+}
+#authMask h2{font-size:19px;color:#1f2937;margin-bottom:6px;text-align:center;}
+#authMask .auth-sub{font-size:13px;color:#64748b;text-align:center;margin-bottom:18px;}
+#authMask label{font-size:13px;font-weight:600;color:#334155;display:block;margin:12px 0 6px;}
+#authMask .mac-box{
+    background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:10px;
+    padding:10px 12px;font-size:12px;color:#334155;word-break:break-all;line-height:1.5;
+}
+.mac-row{display:flex;gap:8px;align-items:stretch;}
+.mac-row .mac-box{flex:1;}
+.mac-copy-btn{flex:0 0 auto;border:none;background:#2563eb;color:#fff;border-radius:10px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.mac-copy-btn:active{transform:scale(0.97);}
+#authMask .auth-input{
+    width:100%;height:46px;padding:0 12px;font-size:15px;border:1px solid #cbd5e1;
+    border-radius:10px;box-sizing:border-box;
+}
+#authMask .auth-input:focus{outline:none;border-color:#2563eb;}
+#authMask .auth-btn{
+    width:100%;height:48px;margin-top:18px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,#e0443e,#c81e1e);color:#fff;font-size:16px;font-weight:700;
+    cursor:pointer;box-shadow:0 8px 20px rgba(200,30,30,0.28);
+}
+#authMask .auth-btn:active{transform:scale(0.98);}
+#authMask .auth-btn-secondary{
+    width:100%;height:44px;margin-top:10px;border:1px solid #cbd5e1;border-radius:12px;
+    background:#f1f5f9;color:#334155;font-size:15px;font-weight:700;cursor:pointer;
+}
+#authMask .auth-btn-secondary:active{transform:scale(0.98);}
+#authMask .auth-tip{margin-top:12px;font-size:12px;color:#94a3b8;text-align:center;line-height:1.6;}
+#authMask .auth-err{margin-top:10px;font-size:13px;color:#dc2626;text-align:center;min-height:18px;}
+/* ===== 云同步 UI ===== */
+.sync-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:14px;padding:10px 14px;margin:10px 0 12px;box-shadow:0 2px 10px rgba(0,0,0,.06);flex-wrap:wrap;}
+.sync-bar-left{display:flex;align-items:center;gap:8px;font-size:14px;color:#334155;min-width:0;}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:0 0 auto;}
+.sync-dot.on{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.15);}
+.sync-dot.syncing{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.18);}
+.sync-dot.err{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.15);}
+.sync-bar-right{display:flex;gap:8px;flex-wrap:wrap;}
+.sync-bar-bottom{
+    position:fixed;left:0;right:0;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;margin:0 auto;z-index:890;
+    padding:5px 8px 5px 11px;
+    border-radius:999px;
+    gap:7px;flex-wrap:nowrap;
+    font-size:clamp(10px,3.0vw,13px);
+    white-space:nowrap;
+    background:rgba(255,255,255,0.97);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid rgba(15,23,42,0.08);
+    box-shadow:0 8px 22px rgba(15,23,42,0.16);
+}
+.sync-bar-bottom .sync-bar-left{gap:6px;font-size:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;}
+.sync-bar-bottom .sync-dot{width:8px;height:8px;}
+.sync-bar-bottom .sync-bar-right{gap:6px;flex-wrap:nowrap;flex:0 0 auto;}
+.sync-bar-bottom .sync-btn{
+    padding:5px 11px;font-size:inherit;line-height:1.5;
+    border-radius:999px;white-space:nowrap;
+}
+body{padding-bottom:78px;}
+@media (max-width:500px){
+    .sync-bar-bottom{padding:4px 6px 4px 10px;gap:5px;}
+    .sync-bar-bottom .sync-btn{padding:4px 10px;}
+    body{padding-bottom:74px;}
+}
+.sync-btn{border:none;border-radius:10px;padding:8px 14px;font-size:14px;color:#fff;background:#2563eb;cursor:pointer;}
+.sync-btn.ghost{background:#e5e7eb;color:#374151;}
+.sync-btn:active{transform:scale(.97);}
+.sync-box{max-width:420px;}
+.sync-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.sync-tabs button{flex:1;padding:10px;border:1px solid #d1d5db;background:#f8fafc;border-radius:10px;font-size:15px;color:#475569;cursor:pointer;}
+.sync-tabs button.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;}
+.sync-box input{width:100%;height:46px;padding:0 12px;font-size:15px;border:1px solid #d1d5db;border-radius:10px;margin-bottom:10px;box-sizing:border-box;}
+.sync-msg{min-height:18px;font-size:13px;color:#dc2626;margin:2px 0 10px;line-height:1.5;}
+.sync-msg.ok{color:#16a34a;}
+.sync-cfg-toggle{margin-top:14px;text-align:center;font-size:13px;color:#2563eb;cursor:pointer;text-decoration:underline;}
+.sync-help{font-size:12px;color:#64748b;line-height:1.7;background:#f8fafc;border-radius:10px;padding:10px;margin-top:8px;}
+.sync-help b{color:#334155;}
+.sync-user-line{font-size:15px;color:#1f2937;margin-bottom:6px;word-break:break-all;}
+.sync-sub{font-size:13px;color:#64748b;margin-bottom:16px;line-height:1.7;}
+
+/* ===== 汇总统计条：字号紧凑、左对齐满格、每项整体不拆行 ===== */
+.total-bar{padding:12px 14px !important;font-size:12.5px !important;line-height:1.8 !important;text-align:left !important;}
+.total-bar #totalBarText{display:block;width:100%;text-align:left;word-break:normal;}
+.tb-seg{display:inline-block;white-space:nowrap;}
+.tb-sep{color:#94a3b8;padding:0 3px;}
+.tb-seg.tb-ls .tb-sep{display:none;}
+@media (max-width:560px){.total-bar{padding:10px 12px !important;font-size:12px !important;line-height:1.75 !important;}}
+
+/* ===== 记录表窄屏适配：字号收紧、列宽自适应，表格自身滚动而不是整页跑 ===== */
+#fuelTableWrap,#evTableWrap,#phevTableWrap,.repair-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+/* 窄屏只缩小字体，单元格一律不换行 */
+#fuelTableWrap table th,#fuelTableWrap table td,
+#evTableWrap table th,#evTableWrap table td,
+#phevTableWrap table th,#phevTableWrap table td,
+.repair-table-wrap table th,.repair-table-wrap table td{white-space:nowrap;}
+/* 保养表"备注"是自由长文本，允许多行但限制宽度，避免整表被撑爆 */
+.repair-table-wrap th:nth-child(6),.repair-table-wrap td:nth-child(6){white-space:normal !important;min-width:96px;width:96px;max-width:130px;overflow-wrap:anywhere;line-height:1.35;}
+
+@media (max-width:560px){
+  #fuelTableWrap table,#evTableWrap table,#phevTableWrap table,.repair-table-wrap table{font-size:11.5px;}
+  #fuelTableWrap th,#fuelTableWrap td,#evTableWrap th,#evTableWrap td,#phevTableWrap th,#phevTableWrap td,.repair-table-wrap th,.repair-table-wrap td{padding:8px 5px;font-size:11.5px;line-height:1.4;}
+  .badge-car{font-size:10.5px;padding:3px 6px;}
+  .del-btn{font-size:10px;padding:4px 7px;}
+}
+@media (max-width:430px){
+  #fuelTableWrap table,#evTableWrap table,#phevTableWrap table,.repair-table-wrap table{font-size:11px;}
+  #fuelTableWrap th,#fuelTableWrap td,#evTableWrap th,#evTableWrap td,#phevTableWrap th,#phevTableWrap td,.repair-table-wrap th,.repair-table-wrap td{padding:7px 4px;font-size:11px;}
+  .badge-car{font-size:10px;padding:3px 5px;letter-spacing:0.5px;}
+  .del-btn{font-size:9.5px;padding:3px 6px;}
+}
+@media (max-width:375px){
+  #fuelTableWrap table,#evTableWrap table,#phevTableWrap table,.repair-table-wrap table{font-size:10.5px;}
+  #fuelTableWrap th,#fuelTableWrap td,#evTableWrap th,#evTableWrap td,#phevTableWrap th,#phevTableWrap td,.repair-table-wrap th,.repair-table-wrap td{padding:6px 3px;font-size:10.5px;}
+  .badge-car{font-size:9.5px;padding:2px 4px;}
+  .del-btn{font-size:9px;padding:3px 5px;}
+}
+
+/* 记录表保持原始字号；超出屏幕的部分在表格内左右滑动查看 */
+
+
+/* ===== 记录表表头吸顶：滚动记录时表头固定在顶部，扫到最后一个记录后恢复正常 ===== */
+.rec-sticky-head{position:fixed;top:0;left:0;z-index:960;display:none;overflow:hidden;background:#fff;
+  box-shadow:0 3px 10px rgba(15,23,42,0.14);border-bottom:1px solid #e5e7eb;}
+.rec-sticky-head.on{display:block;}
+.rec-sticky-head-inner{will-change:transform;}
+.rec-sticky-head table{border-collapse:collapse;table-layout:fixed;background:#fff;border-radius:0;box-shadow:none;}
+.rec-sticky-head table th{border:1px solid #e5e7eb;}
+
+</style>
+</head>
+<body>
+<div id="bootMask">正在校验授权与网络时间…</div>
+<!-- ===== 离线一机一码认证遮罩层（独立模块，不改动原有业务逻辑） ===== -->
+<div id="authMask">
+    <div class="auth-box">
+        <button class="auth-close" type="button" aria-label="关闭" onclick="closeAuthMask()">×</button>
+        <h2>车辆维保系统 · 设备激活</h2>
+        <p class="auth-sub" id="authSub">试用已到期，请联系管理员输入激活码继续使用，支持 1个月（30天） / 9.9元、3个月（90天） / 26.6元、6个月（180天） / 39.9元、1年（365天） / 60元、永久使用/99元</p>
+        <label>本机机器码（请发给管理员）</label>
+        <div class="mac-row">
+            <div class="mac-box" id="authMacText">获取中…</div>
+            <button class="mac-copy-btn" id="macCopyBtn" type="button" onclick="copyMachineCode()">复制</button>
+        </div>
+        <label>输入激活码</label>
+        <input class="auth-input" id="authInput" placeholder="粘贴管理员下发的激活码">
+        <button class="auth-btn" id="authBtn">确认激活</button>
+        <button class="auth-btn-secondary" id="authTrialBtn" style="display:none;" onclick="continueTrial()">继续试用</button>
+        <div class="auth-err" id="authErr"></div>
+        <p class="auth-tip">支持 1个月（30天） / 9.9元、3个月（90天） / 26.6元、6个月（180天） / 39.9元、1年（365天） / 60元、永久使用/99元</p>
+    </div>
+</div>
+
+<!-- ===== 无网络停用遮罩（获取不到标准时间时锁定软件） ===== -->
+<div id="offlineMask">
+    <div class="auth-box">
+        <h2>⚠️ 无网络连接</h2>
+        <p class="auth-sub" style="margin-top:10px;">当前无法连接网络，软件已停用。请连接网络后点击重试。</p>
+        <button class="auth-btn" onclick="_authInit()">重试</button>
+    </div>
+</div>
+
+<!-- ===== 保养 / 年审 / 保险 到期提醒弹窗（新增） ===== -->
+<div class="remind-alert-mask" id="remindAlertMask">
+    <div class="remind-alert-box">
+        <h3>⏰ 到期提醒</h3>
+        <div class="remind-alert-body" id="remindAlertBody"></div>
+        <div class="remind-alert-tip">💡 保养完成后：进入「维修保养」选中本车，维保项目选择「保养」，填好费用和里程后点击「保存维保记录」，系统即按当前里程重新计算下一次保养提醒；项目选择「保险」「审车」登记后，对应到期日自动顺延一年，本年度提醒不再显示。</div>
+        <div class="remind-alert-disclaimer">⚠️ 本软件里程与到期提醒仅供参考，实际保养与年审、保险日期请以车辆仪表盘及相关证件为准。</div>
+        <button class="remind-alert-btn" onclick="remind_closeAlert()">知道了</button>
+    </div>
+</div>
+
+<div class="modal-mask" id="addCarMask">
+    <div class="modal-box">
+        <h4>请输入新增车辆车牌号码</h4>
+        <input type="text" id="newCarInput" placeholder="输入车牌号码">
+        <div class="modal-btn-wrap">
+            <button style="background:#6b7280;color:#fff;" onClick="modalCancel()">取消</button>
+            <button style="background:#16a34a;color:#fff;" onClick="modalConfirm()">确定</button>
+        </div>
+    </div>
+</div>
+<div class="modal-mask" id="exportScopeMask">
+    <div class="modal-box">
+        <h4>选择导出范围</h4>
+        <div class="scope-btn-wrap">
+            <button style="background:#16a34a;color:#fff;" onclick="confirmExportScope('all')">导出全部车辆记录</button>
+            <button style="background:#2563eb;color:#fff;" onclick="confirmExportScope('current')">导出当前车辆记录</button>
+            <button style="background:#6b7280;color:#fff;" onclick="closeExportScope()">取消</button>
+        </div>
+    </div>
+</div>
+<div class="modal-mask" id="syncMask">
+    <div class="modal-box sync-box">
+        <h4 id="syncPanelTitle">云同步</h4>
+
+        <!-- 未登录 -->
+        <div id="syncLoginView">
+            <div class="sync-tabs">
+                <button id="syncTabLogin" class="on" onclick="sync_switchTab('login')">登录</button>
+                <button id="syncTabReg" onclick="sync_switchTab('reg')">注册</button>
+            </div>
+            <input id="syncEmail" type="email" placeholder="邮箱（作为账号）" autocomplete="username">
+            <input id="syncPwd" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+            <div class="sync-msg" id="syncMsg"></div>
+            <div class="modal-btn-wrap">
+                <button style="background:#6b7280;color:#fff;" onclick="sync_closePanel()">关闭</button>
+                <button style="background:#2563eb;color:#fff;" id="syncSubmitBtn" onclick="sync_submit()">登录</button>
+            </div>
+            <div class="sync-cfg-toggle" onclick="sync_toggleCfg()">⚙️ 云服务设置（首次使用需填写一次）</div>
+            <div id="syncCfgView" style="display:none;">
+                <input id="syncUrl" placeholder="项目地址，如 https://abcd.supabase.co">
+                <input id="syncKey" placeholder="anon public key">
+                <button class="sync-btn" style="width:100%;padding:12px;margin-bottom:6px;" onclick="sync_saveCfg()">保存设置</button>
+                <div class="sync-help">
+                    <b>怎么开通（一次性，约 5 分钟）：</b><br>
+                    1. 打开 supabase.com 注册并新建项目（免费，长期有效，不用每月续期）<br>
+                    2. 项目 Settings → API，复制 <b>Project URL</b> 和 <b>anon public key</b> 填到上面<br>
+                    3. 项目 SQL Editor 里执行建表语句（见使用说明），并关闭 Auth 的 Confirm email<br>
+                    4. 保存后即可注册账号，电脑和手机登录同一个账号即可同步
+                </div>
+            </div>
+        </div>
+
+        <!-- 已登录 -->
+        <div id="syncUserView" style="display:none;">
+            <div class="sync-user-line">已登录：<b id="syncUserEmail"></b></div>
+            <div class="sync-sub" id="syncUserState">正在同步…</div>
+            <div class="modal-btn-wrap">
+                <button style="background:#6b7280;color:#fff;" onclick="sync_closePanel()">关闭</button>
+                <button style="background:#16a34a;color:#fff;" onclick="sync_manual()">立即同步</button>
+            </div>
+            <div class="modal-btn-wrap" style="margin-top:10px;">
+                <button style="background:#dc2626;color:#fff;" onclick="sync_logout()">退出登录（切回单机）</button>
+            </div>
+            <div class="sync-help" style="margin-top:14px;">
+                退出登录后，本机已有的记录会完整保留，只是不再上传云端；重新登录同一账号会自动把云端记录合并回来。
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="header">
+<h1>车辆数据智能管理系统</h1>
+<p>能耗·维修保养·保险·审车费用一体化台账</p>
+<p class="header-sign" style="margin-top:4px;">Crafted By Dapeng Studio</p>
+</div>
+<div class="mode-row">
+<button class="STYLE3" data-mode="fuel" onClick="switchToFuel(true)">燃油<br>车</button>
+<button class="STYLE4" data-mode="ev" onClick="switchToEv(true)">新能源<br>电车</button>
+<button class="STYLE5" data-mode="phev" onClick="switchToPhev(true)">新能源插混车<br>增程车</button>
+<button class="STYLE6" data-mode="repair" onClick="switchToRepair(true)">维修<br>保养</button></div>
+<div class="car-select-row">
+<label>
+<p class="select-top-row"><span class="select-title">选择车辆</span>
+    <span class="tip-badge-row">
+      <span class="tip-inline">💡注：只输入红色部分内容即可。</span>
+      <span id="authBadge" class="auth-badge-inline" onclick="openAuthMask()" title="点击查看/输入激活码"></span>
+    </span>
+</p>
+<div class="select-line">
+<select id="carSelect" onmousedown="this._oldIdx=this.selectedIndex;this.selectedIndex=-1;"></select>
+</div>
+</label>
+<div id="fuelWrap" class="hide">
+    <div class="fuel-input-row">
+        <div class="input-cell">
+            <label>加油金额<br>(元)</label>
+            <input type="number" id="fuel_money" placeholder="输入金额" oninput="fuel_calc()">
+        </div>
+        <div class="input-cell">
+            <label>加油单价<br>(元/升)</label>
+            <input type="number" id="fuel_price" placeholder="单价" oninput="fuel_calc()">
+        </div>
+        <div class="input-cell">
+            <label>行驶里程<br>(公里)</label>
+            <input type="number" id="fuel_km" placeholder="本次里程" oninput="fuel_calc()">
+        </div>
+        <div class="input-cell label-green">
+            <label>加油量<br>(升)</label>
+            <input type="text" id="fuel_unitVal" readonly value="--">
+        </div>
+    </div>
+    <div class="fuel-result-row">
+        <div class="res-cell c1">元/公里<br><span id="fuel_costPerKm">--</span></div>
+        <div class="res-cell c2">升/公里<br><span id="fuel_perKm">--</span></div>
+        <div class="res-cell c3">升/百公里<br><span id="fuel_per100km">--</span></div>
+    </div>
+</div>
+<div id="evWrap" class="hide">
+    <div class="ev-input-row">
+        <div class="input-cell">
+            <label>充电金额<br>(元)</label>
+            <input type="number" id="ev_money" placeholder="输入金额" oninput="ev_calc()">
+        </div>
+        <div class="input-cell">
+            <label>充电单价<br>(元/度)</label>
+            <input type="number" id="ev_price" placeholder="单价" oninput="ev_calc()">
+        </div>
+        <div class="input-cell">
+            <label>行驶里程<br>(公里)</label>
+            <input type="number" id="ev_km" placeholder="本次里程" oninput="ev_calc()">
+        </div>
+        <div class="input-cell label-green">
+            <label>充电量<br>(度)</label>
+            <input type="text" id="ev_unitVal" readonly value="--">
+        </div>
+    </div>
+    <div class="ev-result-row">
+        <div class="res-cell c1">元/公里<br><span id="ev_costPerKm">--</span></div>
+        <div class="res-cell c2">度/公里<br><span id="ev_perKm">--</span></div>
+        <div class="res-cell c3">度/百公里<br><span id="ev_per100km">--</span></div>
+    </div>
+</div>
+<div id="phevWrap" class="hide">
+  <div class="phev-line1">
+    <div class="input-cell">
+            <label>加油金额<br>(元)</label>
+            <input type="number" id="phev_oilMoney" placeholder="油费" oninput="phev_calc()">
+    </div>
+        <div class="input-cell">
+            <label>加油单价<br>(元/升)</label>
+            <input type="number" id="phev_oilPrice" placeholder="油价" oninput="phev_calc()">
+    </div>
+        <div class="input-cell">
+            <label>油行驶里程<br>(公里)</label>
+            <input type="number" id="phev_oilKm" placeholder="用油跑里程" oninput="phev_calc()">
+    </div>
+        <div class="input-cell label-green">
+            <label>加油量<br>(升)</label>
+            <input type="text" id="phev_oilVol" readonly value="--">
+    </div>
+    </div>
+    <div class="phev-line2">
+      <div class="input-cell">
+            <label>充电金额<br>(元)</label>
+            <input type="number" id="phev_eleMoney" placeholder="电费" oninput="phev_calc()">
+      </div>
+        <div class="input-cell">
+            <label>充电单价<br>(元/度)</label>
+            <input type="number" id="phev_elePrice" placeholder="电价" oninput="phev_calc()">
+      </div>
+        <div class="input-cell">
+            <label>电行驶里程<br>(公里)</label>
+            <input type="number" id="phev_eleKm" placeholder="用电跑里程" oninput="phev_calc()">
+      </div>
+        <div class="input-cell label-green">
+            <label>充电量<br>(度)</label>
+            <input type="text" id="phev_eleVol" readonly value="--">
+      </div>
+    </div>
+    <div class="phev-line3">
+      <div class="input-cell label-green">
+            <label>油电总行驶里程<br>(公里)</label>
+            <input type="text" id="phev_totalKm" readonly placeholder="自动计算">
+      </div>
+        <div class="input-cell label-green">
+            <label>油电总金额<br>(元)</label>
+            <input type="text" id="phev_totalCost" readonly placeholder="自动计算">
+      </div>
+    </div>
+    <div class="phev-result-row">
+      <div class="res-cell c1">元/公里(油)<br><span id="phev_oilCostPerKm">--</span></div>
+        <div class="res-cell c2">元/公里(电)<br><span id="phev_eleCostPerKm">--</span></div>
+        <div class="res-cell c3">升/公里<br><span id="phev_oilPerKm">--</span></div>
+        <div class="res-cell c4">度/公里<br><span id="phev_elePerKm">--</span></div>
+        <div class="res-cell c1">升/百公里<br><span id="phev_oil100">--</span></div>
+        <div class="res-cell c2">度/百公里<br><span id="phev_ele100">--</span></div>
+    </div>
+</div>
+<!--保存按钮放到导出按钮栏上方 -->
+<div class="save-row" id="globalSaveRow">
+<button id="saveBtn" class="btn-save" onClick="saveRecord()">保存本条记录</button>
+</div>
+<div class="btn-group" id="globalBtnGroup">
+<button class="btn-excel" onClick="openExportScope('excel')">导出表格</button>
+<button class="btn-txt" onClick="openExportScope('txt')">导出TXT</button>
+<button class="btn-json" onClick="openExportScope('json')">导出备份(json)</button>
+<button class="btn-in" onClick="importJson()">导入备份(json)</button>
+</div>
+
+<div id="statAnchor"></div>
+<div class="total-bar" id="globalTotalBar">
+<span id="totalBarText"></span>
+</div>
+<div class="record-filter-row">
+    <h3 id="globalRecordTitle">记录汇总</h3>
+    <div class="record-filter-controls">
+        <select id="filterMode" onchange="onFilterModeChange()">
+            <option value="all">全部</option>
+            <option value="month">按月查询</option>
+            <option value="year">按年查询</option>
+        </select>
+        <select id="filterMonth" onchange="applyRecordFilter()">
+            <option value="">月份</option>
+        <option value="1">1月</option>
+        <option value="2">2月</option>
+        <option value="3">3月</option>
+        <option value="4">4月</option>
+        <option value="5">5月</option>
+        <option value="6">6月</option>
+        <option value="7">7月</option>
+        <option value="8">8月</option>
+        <option value="9">9月</option>
+        <option value="10">10月</option>
+        <option value="11">11月</option>
+        <option value="12">12月</option>
+        </select>
+        <select id="filterYear" onchange="applyRecordFilter()"></select>
+    </div>
+</div>
+<div id="fuelTableWrap" class="hide">
+<table>
+<thead>
+<tr>
+<th class="car-no-header">车辆号码</th>
+<th>日期</th>
+<th>加油金额<br>(元)</th>
+<th>加油单价<br>(元)</th>
+<th>行驶里程<br>(公里)</th>
+<th>加油量<br>(升)</th>
+<th>元/公里</th>
+<th>升/公里</th>
+<th>升/百公里</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="fuelTableBody"></tbody>
+</table>
+</div>
+<div id="evTableWrap" class="hide">
+<table>
+<thead>
+<tr>
+<th class="car-no-header">车辆号码</th>
+<th>日期</th>
+<th>充电金额<br>(元)</th>
+<th>充电单价<br>(元)</th>
+<th>行驶里程<br>(公里)</th>
+<th>充电量<br>(度)</th>
+<th>元/公里</th>
+<th>度/公里</th>
+<th>度/百公里</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="evTableBody"></tbody>
+</table>
+</div>
+<div id="phevTableWrap" class="hide">
+<table>
+<thead>
+<tr>
+<th class="car-no-header">车辆号码</th>
+<th>日期</th>
+<th>油电总金额<br>(元)</th>
+<th>油电总行驶里程<br>(公里)</th>
+<th>加油金额<br>(元)</th>
+<th>加油单价<br>(元)</th>
+<th>油行驶里程<br>(公里)</th>
+<th>加油量<br>(升)</th>
+<th>充电金额<br>(元)</th>
+<th>充电单价<br>(元)</th>
+<th>电行驶里程<br>(公里)</th>
+<th>充电量<br>(度)</th>
+<th>元/公里(油)</th>
+<th>元/公里(电)</th>
+<th>升/公里</th>
+<th>度/公里</th>
+<th>升/百公里</th>
+<th>度/百公里</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="phevTableBody"></tbody>
+</table>
+</div>
+
+<!-- ===== 维修保养记录模块（独立视图） ===== -->
+<h3 id="repairTitle" class="hide" style="margin:12px 0 10px;font-size:17px;color:#fff;background:#8B4513;text-align:center;padding:12px 10px;border-radius:10px;letter-spacing:1px;">维修保养记录</h3>
+<div id="repairWrap" class="hide">
+    <div class="repair-input-row">
+        <div class="input-cell">
+            <label>维保项目<br>(保养·维修)</label>
+            <div class="custom-select" id="repair_item_wrap">
+                <button type="button" class="cs-btn" id="repair_item_btn" onclick="repair_toggleOptions()">保养</button>
+                <div class="cs-options" id="repair_item_options">
+                    <div class="cs-option" onclick="repair_setItem('保养')">保养</div>
+                    <div class="cs-option" onclick="repair_setItem('维修')">维修</div>
+                    <div class="cs-option" onclick="repair_setItem('保险')">保险</div>
+                    <div class="cs-option" onclick="repair_setItem('审车')">审车</div>
+                </div>
+            </div>
+            <input type="hidden" id="repair_item" value="保养">
+        </div>
+        <div class="input-cell">
+            <label>维保费用<br>(元)</label>
+            <input type="number" id="repair_money" placeholder="费用金额" oninput="repair_flash()">
+        </div>
+        <div class="input-cell">
+            <label>仪表里程<br>(公里)</label>
+            <input type="number" id="repair_km" placeholder="当前里程" oninput="repair_flash()">
+        </div>
+        <div class="input-cell label-green">
+            <label>备注<br>(选填)</label>
+            <input type="text" id="repair_note" placeholder="备注说明" oninput="repair_flash()">
+        </div>
+    </div>
+    <div class="repair-save-row">
+        <button id="repairSaveBtn" class="btn-save" onClick="repair_saveRecord()">保存维保记录</button>
+    </div>
+
+    <!-- ===== 保养 / 年审 / 保险提醒设置（新增，位于保存维保记录下方，填写后自动保存） ===== -->
+    <div class="remind-panel" id="remindPanel">
+        <div class="remind-panel-title">⏰ 保养 · 年审 · 保险提醒设置（当前车辆）</div>
+        <div class="remind-grid" id="remindGrid">
+            <div class="input-cell label-brown" id="cell_interval">
+                <label>保养间隔(公里)</label>
+                <input type="number" id="remind_intervalKm" placeholder="默认5000" oninput="remind_autoSave()">
+            </div>
+            <div class="input-cell label-brown" id="cell_oilInterval" style="display:none;">
+                <label>油里程间隔<br>(公里)</label>
+                <input type="number" id="remind_oilIntervalKm" placeholder="默认5000" oninput="remind_autoSave()">
+            </div>
+            <div class="input-cell label-brown" id="cell_eleInterval" style="display:none;">
+                <label>电里程间隔<br>(公里)</label>
+                <input type="number" id="remind_eleIntervalKm" placeholder="默认5000" oninput="remind_autoSave()">
+            </div>
+            <div class="input-cell label-brown" id="cell_totalInterval" style="display:none;">
+                <label>油电总里程间隔<br>(公里)</label>
+                <input type="number" id="remind_totalIntervalKm" placeholder="默认5000" oninput="remind_autoSave()">
+            </div>
+            <div class="input-cell label-purple">
+                <label>年审到期日</label>
+                <input type="date" id="remind_inspectDate" onchange="remind_autoSave()">
+            </div>
+            <div class="input-cell label-purple">
+                <label>保险到期日</label>
+                <input type="date" id="remind_insuranceDate" onchange="remind_autoSave()">
+            </div>
+            <div class="input-cell remind-status-cell label-green">
+                <label>提醒状态</label>
+                <div class="remind-status" id="remind_status">请先选择车辆</div>
+            </div>
+        </div>
+        <div class="remind-notice" id="remindNotice"></div>
+    </div>
+
+    <div class="btn-group" id="repairBtnGroup" style="margin-bottom:16px;">
+        <button class="btn-excel" onClick="openExportScope('excel')">导出Excel</button>
+        <button class="btn-txt" onClick="openExportScope('txt')">导出TXT</button>
+        <button class="btn-json" onClick="openExportScope('json')">导出备份(json)</button>
+        <button class="btn-in" onClick="importJson()">导入备份(json)</button>
+    </div>
+    <div id="repairStatSlot"></div>
+    <div class="repair-table-wrap">
+    <table>
+    <thead>
+    <tr>
+        <th class="car-no-header">车辆号码</th>
+        <th>日期</th>
+        <th>维保项目</th>
+        <th>仪表里程<br>(公里)</th>
+        <th>维保费用<br>(元)</th>
+        <th>备注</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody id="repairTableBody"></tbody>
+    </table>
+    </div>
+</div>
+
+<!-- ===== 底部操作栏：删除/清空为危险操作，缩小并需连续点击三次确认 ===== -->
+<div class="bottom-action-bar">
+    <button class="ba-btn ba-danger" id="btnDelCar">删除当前车辆</button>
+    <button class="ba-btn ba-clear" id="btnClearCar">清空本车记录</button>
+</div>
+
+<!-- 单击误触提示 -->
+<div id="uiToast" class="ui-toast"></div>
+
+<!-- 危险操作确认弹窗 -->
+<div class="modal-mask" id="dangerMask">
+    <div class="modal-box">
+        <h4 id="dangerTitle">⚠️ 危险操作确认</h4>
+        <div class="danger-msg" id="dangerMsg"></div>
+        <div class="modal-btn-wrap">
+            <button style="background:#6b7280;color:#fff;" onClick="dangerCancel()">取消</button>
+            <button style="background:#dc2626;color:#fff;" id="dangerOkBtn">确认执行</button>
+        </div>
+    </div>
+</div>
+
+<!-- 办结登记弹窗：填写本次费用，确定后存入维保记录并顺延一年 -->
+<div class="modal-mask" id="feeMask">
+    <div class="modal-box">
+        <h4 id="feeTitle">办结登记</h4>
+        <div class="danger-msg" id="feeMsg"></div>
+        <label style="font-size:13px;font-weight:600;color:#334155;display:block;margin:6px 0 6px;">费用金额（元）</label>
+        <input type="number" id="feeInput" placeholder="请输入本次费用" style="width:100%;height:46px;padding:0 12px;font-size:15px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;margin-bottom:16px;">
+        <div class="modal-btn-wrap">
+            <button style="background:#6b7280;color:#fff;" onClick="feeCancel()">取消</button>
+            <button style="background:#16a34a;color:#fff;" onClick="feeConfirm()">确定</button>
+        </div>
+    </div>
+</div>
+
+<div class="note">
+💡注：加满油、充满电记录数据更准确。本软件计算结果仅供参考，不做为车辆能耗判定依据！！！不登录时数据仅存本机；登录同一账号可云端同步，也可用json文件导入导出备份。电脑端导出默认保存下载目录，手机端导出自动保存到Download文件夹。有不明之处或好的建议请联系作者。本软件仅限个人使用，请勿传播或商业用途，否则后果自负！
+</div>
+
+<div class="sync-bar sync-bar-bottom">
+    <div class="sync-bar-left">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncStatusText">单机本地模式（记录仅保存在本机）</span>
+    </div>
+    <div class="sync-bar-right">
+        <button class="sync-btn" id="syncActionBtn" onclick="sync_openPanel()">登录云同步</button>
+    </div>
+</div>
+<script>
+/* ========== 数字显示规范：去掉无意义的小数末尾 0（100.00 显示为 100，100.02 原样显示） ========== */
+(function(){
+    if(Number.prototype.toFixed && Number.prototype.toFixed.__nfTrim) return;
+    var _tf = Number.prototype.toFixed;
+    var _fn = function(d){
+        var s = _tf.call(this, (d===undefined||d===null)?0:d);
+        if(s.indexOf(".")>-1){
+            s = s.replace(/0+$/,"");
+            if(s.charAt(s.length-1)===".") s = s.slice(0,-1);
+        }
+        return s;
+    };
+    _fn.__nfTrim = true;
+    Number.prototype.toFixed = _fn;
+})();
+/* ===== 记录表表头吸顶（JS 浮层跟随） ===== */
+(function(){
+    var box=null, inner=null, curWrap=null, curTable=null;
+    function ensure(){
+        if(box) return;
+        box=document.createElement("div"); box.className="rec-sticky-head";
+        inner=document.createElement("div"); inner.className="rec-sticky-head-inner";
+        box.appendChild(inner); document.body.appendChild(box);
+    }
+    function visibleWrap(){
+        var ids=["fuelTableWrap","evTableWrap","phevTableWrap"];
+        for(var i=0;i<ids.length;i++){
+            var w=document.getElementById(ids[i]);
+            if(w && w.offsetParent!==null && w.clientHeight>0) return w;
+        }
+        var rw=document.querySelector(".repair-table-wrap");
+        if(rw && rw.offsetParent!==null && rw.clientHeight>0) return rw;
+        return null;
+    }
+    function build(w){
+        var t=w.querySelector("table"); if(!t) return false;
+        var ths=t.querySelectorAll("thead th"); if(!ths.length) return false;
+        var html="", cols="";
+        for(var i=0;i<ths.length;i++){
+            html+=ths[i].outerHTML;
+            cols+='<col style="width:'+ths[i].getBoundingClientRect().width.toFixed(2)+'px">';
+        }
+        var tw=Math.round(t.getBoundingClientRect().width);
+        inner.innerHTML='<table class="rec-head-tbl" style="width:'+tw+'px"><colgroup>'+cols+'</colgroup><thead>'+html+'</thead></table>';
+        try{
+            var cs=getComputedStyle(ths[0]), ct=inner.querySelector("table"), cth=ct.querySelectorAll("th");
+            ct.style.fontSize=cs.fontSize;
+            for(var k=0;k<cth.length;k++){
+                cth[k].style.fontSize=cs.fontSize; cth[k].style.padding=cs.padding;
+                cth[k].style.lineHeight=cs.lineHeight; cth[k].style.whiteSpace="nowrap";
+            }
+        }catch(e){}
+        curWrap=w; curTable=t;
+        return true;
+    }
+    function hide(){ if(box) box.classList.remove("on"); }
+    function update(){
+        try{
+            ensure();
+            var w=visibleWrap();
+            if(!w){ hide(); return; }
+            var t=w.querySelector("table"), th=t&&t.querySelector("thead");
+            if(!th){ hide(); return; }
+            var hr=th.getBoundingClientRect(), wr=w.getBoundingClientRect();
+            if(w!==curWrap || !inner.firstChild){ if(!build(w)){ hide(); return; } }
+            var need = hr.top<0 && wr.bottom>(th.offsetHeight+10);
+            if(!need){ hide(); return; }
+            box.classList.add("on");
+            box.style.left=Math.round(wr.left)+"px";
+            box.style.width=Math.round(w.clientWidth)+"px";
+            box.style.top="0px";
+            inner.style.transform="translateX("+(-w.scrollLeft)+"px)";
+        }catch(e){ hide(); }
+    }
+    window._recStickyUpdate=update;
+    function bind(){
+        try{
+            window.addEventListener("scroll",update,{passive:true});
+            window.addEventListener("resize",function(){ curWrap=null; update(); });
+            document.addEventListener("scroll",function(){ update(); },true);
+            setTimeout(update,300); setTimeout(update,1200);
+        }catch(e){}
+    }
+    if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",bind); } else { bind(); }
+})();
+/* ===== 手机窄屏：给记录表单元格打标签，卡片式展示 ===== */
+(function(){
+    var WRAPS=["fuelTableWrap","evTableWrap","phevTableWrap"];
+    function norm(s){ return String(s||"").replace(/\s+/g," ").trim(); }
+    function labelize(wrap){
+        if(!wrap) return;
+        var tb=wrap.querySelector("table"); if(!tb) return;
+        tb.classList.add("rec-table");
+        var ths=tb.querySelectorAll("thead th");
+        var body=tb.querySelector("tbody"); if(!body) return;
+        var rows=body.querySelectorAll("tr");
+        for(var r=0;r<rows.length;r++){
+            var tds=rows[r].children;
+            for(var i=0;i<tds.length;i++){
+                if(!tds[i].getAttribute("data-label")) tds[i].setAttribute("data-label", norm(ths[i]?ths[i].innerText:""));
+                tds[i].classList.toggle("td-car", i===0);
+                tds[i].classList.toggle("td-act", i===tds.length-1);
+            }
+        }
+    }
+    window._recLabelize=function(){
+        try{
+            for(var i=0;i<WRAPS.length;i++) labelize(document.getElementById(WRAPS[i]));
+            var rw=document.querySelector(".repair-table-wrap"); if(rw) labelize(rw);
+        }catch(e){}
+    };
+    function bind(){
+        try{
+            _recLabelize();
+            var targets=[];
+            for(var i=0;i<WRAPS.length;i++){ var w=document.getElementById(WRAPS[i]); if(w) targets.push(w); }
+            var rw=document.querySelector(".repair-table-wrap"); if(rw) targets.push(rw);
+            for(var j=0;j<targets.length;j++){
+                (function(w){
+                    try{
+                        new MutationObserver(function(){ if(!w.__lzBusy){ w.__lzBusy=true; labelize(w); w.__lzBusy=false; } })
+                            .observe(w,{childList:true,subtree:true});
+                    }catch(e){}
+                })(targets[j]);
+            }
+        }catch(e){}
+    }
+    if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",bind); } else { bind(); }
+})();
+/* ===== 汇总统计条排版：按"｜"拆成整块，行首不显示分隔符、不拆开"名称：数值" ===== */
+(function(){
+    function _tbSegs(html){
+        var toks=html.split(/(<br\s*\/?>|｜)/i), out="", buf="", first=true;
+        function flush(isLineStart){
+            var t=buf.trim();
+            if(t){
+                var sep=(!first && !isLineStart) ? '<span class="tb-sep">｜</span>' : '';
+                if(!first && isLineStart) sep='<span class="tb-sep">｜</span>';
+                out+='<span class="tb-seg'+(isLineStart?' tb-ls':'')+'">'+sep+t+'</span>';
+                first=false;
+            }
+            buf="";
+        }
+        var lineStart=true;
+        for(var i=0;i<toks.length;i++){
+            var t=toks[i];
+            if(t===undefined||t===null) continue;
+            if(/^<br/i.test(t)){ flush(lineStart); out+="<br>"; lineStart=true; continue; }
+            if(t==="｜"){ flush(lineStart); lineStart=false; continue; }
+            buf+=t;
+        }
+        flush(lineStart);
+        return out;
+    }
+    function _tbMark(){
+        var el=document.getElementById("totalBarText");
+        if(!el) return;
+        var segs=el.querySelectorAll(".tb-seg");
+        var prevTop=null;
+        for(var i=0;i<segs.length;i++){
+            var s=segs[i];
+            s.classList.remove("tb-ls");
+            if(prevTop!==null && s.offsetTop-prevTop>4){ s.classList.add("tb-ls"); }
+            prevTop=s.offsetTop;
+        }
+    }
+    function _tbApply(){
+        var el=document.getElementById("totalBarText");
+        if(!el||el.__tbBusy) return;
+        var html=el.innerHTML;
+        if(!html||html.indexOf("tb-seg")>-1) return;
+        el.__tbBusy=true;
+        el.innerHTML=_tbSegs(html);
+        el.__tbBusy=false;
+        _tbMark();
+    }
+    window._tbApply=_tbApply;
+    function bind(){
+        try{
+            var el=document.getElementById("totalBarText");
+            if(!el) return;
+            try{ new MutationObserver(function(){ if(!el.__tbBusy){ _tbApply(); } }).observe(el,{childList:true,subtree:true,characterData:true}); }catch(e){}
+            try{ if(window && window.addEventListener){ window.addEventListener("resize",function(){ setTimeout(_tbMark,120); }); } }catch(e){}
+            _tbApply();
+        }catch(e){}
+    }
+    if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",bind); } else { bind(); }
+})();
+/* ========== 日期统一格式：一律显示为 YYYY-MM-DD HH:mm:ss ========== */
+function _p2(x){ x=String(x); return x.length<2 ? ("0"+x) : x; }
+function _fmtDateObj(d){ return d.getFullYear()+"-"+_p2(d.getMonth()+1)+"-"+_p2(d.getDate())+" "+_p2(d.getHours())+":"+_p2(d.getMinutes())+":"+_p2(d.getSeconds()); }
+function _fmtTime(v){
+    if(v===undefined||v===null||v==="") return "";
+    if(v instanceof Date) return _fmtDateObj(v);
+    var raw=String(v).trim();
+    if(/^\d{10}$|^\d{13}$/.test(raw)){
+        var n=Number(raw); if(n>1e12) n=Math.floor(n/1000);
+        var dt=new Date(n*1000); if(!isNaN(dt.getTime())) return _fmtDateObj(dt);
+    }
+    var m=raw.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2}))?)?/);
+    if(!m) return raw;
+    var out=m[1]+"-"+_p2(m[2])+"-"+_p2(m[3]);
+    if(m[4]!=null) out+=" "+_p2(m[4])+":"+_p2(m[5])+":"+_p2(m[6]==null?0:m[6]);
+    return out;
+}
+
+/* ========== 离线一机一码认证 + 7天试用 + 分档授权（独立模块，不改动下方原有业务逻辑） ========== */
+const AUTH_SECRET = "CarMaintain@2026#DapengInternal#7kQ2z9";
+const TRIAL_DAYS = 7; // 试用时长：7个自然天（按日期计算，不精确到小时）
+const AUTH_TIERS = {
+    "1M":  {label:"1个月", days:30},
+    "3M":  {label:"3个月", days:90},
+    "6M":  {label:"6个月", days:180},
+    "1Y":  {label:"1年",   days:365},
+    "PERM":{label:"永久",  days:null}
+};
+function _authB64(str){ return btoa(unescape(encodeURIComponent(str))); }
+function _authShaLite(str){
+    let h1=0,h2=0;
+    for(let i=0;i<str.length;i++){
+        let c=str.charCodeAt(i);
+        h1=(h1*31+c)>>>0; h2=(h2*17+c)>>>0;
+    }
+    return (h1.toString(16).padStart(8,"0")+h2.toString(16).padStart(8,"0")).toUpperCase();
+}
+function _cookieGet(k){
+    try{
+        let m=document.cookie.match(new RegExp("(?:^|; )"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$1")+"=([^;]*)"));
+        return m?decodeURIComponent(m[1]):null;
+    }catch(e){ return null; }
+}
+function _cookieSet(k,v){
+    try{ document.cookie=k+"="+encodeURIComponent(v)+";path=/;max-age=315360000;SameSite=Lax"; }catch(e){}
+}
+function _cookieRemove(k){
+    try{ document.cookie=k+"=;path=/;max-age=0;SameSite=Lax"; }catch(e){}
+}
+function _storageAllGetRaw(k){
+    let out=[];
+    try{ let v=localStorage.getItem(k); if(v!==null && v!==undefined) out.push(v); }catch(e){}
+    if(typeof plus!=="undefined" && plus.storage){ try{ let v=plus.storage.getItem(k); if(v!==null && v!==undefined) out.push(v); }catch(e){} }
+    let cv=_cookieGet(k); if(cv!==null && cv!==undefined) out.push(cv);
+    return out;
+}
+function _persistGet(k){
+    let vals=_storageAllGetRaw(k);
+    return vals.length?vals[0]:null;
+}
+function _persistSet(k,v){
+    try{ localStorage.setItem(k,v); }catch(e){}
+    if(typeof plus!=="undefined" && plus.storage){ try{ plus.storage.setItem(k,v); }catch(e){} }
+    _cookieSet(k,v);
+}
+function _persistRemove(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    if(typeof plus!=="undefined" && plus.storage){ try{ plus.storage.removeItem(k); }catch(e){} }
+    _cookieRemove(k);
+}
+function _isApp(){ return typeof plus!=="undefined" && !!plus; }
+const AUTH_RECORD_KEY="auth_state_v2";
+function _readAuthFile(){
+    return new Promise(function(resolve){
+        if(!_isApp() || !plus.io){ resolve(null); return; }
+        try{
+            plus.io.requestFileSystem(plus.io.PRIVATE_DOC, function(fs){
+                fs.root.getFile("auth_backup.json", {create:false}, function(entry){
+                    entry.file(function(file){
+                        let fr=new plus.io.FileReader();
+                        fr.readAsText(file, "utf-8");
+                        fr.onloadend=function(e){
+                            try{ resolve(e && e.target && e.target.result ? JSON.parse(e.target.result) : null); }catch(err){ resolve(null); }
+                        };
+                        fr.onerror=function(){ resolve(null); };
+                    }, function(){ resolve(null); });
+                }, function(){ resolve(null); });
+            }, function(){ resolve(null); });
+        }catch(e){ resolve(null); }
+    });
+}
+function _writeAuthFile(rec){
+    if(!_isApp() || !plus.io) return;
+    try{
+        plus.io.requestFileSystem(plus.io.PRIVATE_DOC, function(fs){
+            fs.root.getFile("auth_backup.json", {create:true}, function(entry){
+                entry.createWriter(function(writer){
+                    let payload={savedAt:Date.now(), auth:rec, used:_authUsedGet()};
+                    writer.onwrite=function(){};
+                    writer.onerror=function(){};
+                    writer.write(JSON.stringify(payload));
+                }, function(){});
+            }, function(){});
+        }, function(){});
+    }catch(e){}
+}
+function _clearAuthFile(){
+    if(!_isApp() || !plus.io) return;
+    try{
+        plus.io.requestFileSystem(plus.io.PRIVATE_DOC, function(fs){
+            fs.root.getFile("auth_backup.json", {create:false}, function(entry){
+                entry.remove(function(){}, function(){});
+            }, function(){});
+        }, function(){});
+    }catch(e){}
+}
+function _getMachineCode(){
+    return new Promise((resolve)=>{
+        // 已激活设备沿用首次绑定时缓存的机器码，避免设备信息读取波动导致重启后判定设备不一致
+        let cachedMac=_persistGet("auth_mac");
+        if(cachedMac){ resolve(cachedMac); return; }
+        if(typeof plus!=="undefined" && plus.device && plus.device.getInfo){
+            plus.device.getInfo({
+                success:function(info){
+                    let raw=(info.uuid||"")+"||"+(info.manufacturer||"")+"||"+(info.model||"");
+                    resolve(_authShaLite(raw));
+                },
+                fail:function(){
+                    let fb=_persistGet("auth_device_fallback");
+                    if(!fb){
+                        fb="DEVICE-"+Math.random().toString(36).slice(2,10).toUpperCase();
+                        _persistSet("auth_device_fallback",fb);
+                    }
+                    resolve(fb);
+                }
+            });
+        }else{
+            let debug=localStorage.getItem("auth_debug_mac");
+            if(!debug){ debug="DEBUG-"+Math.random().toString(36).slice(2,10).toUpperCase(); localStorage.setItem("auth_debug_mac",debug); }
+            resolve(debug);
+        }
+    });
+}
+function _toHex(str){
+    const esc=unescape(encodeURIComponent(str));
+    let hex="";
+    for(let i=0;i<esc.length;i++) hex+=esc.charCodeAt(i).toString(16).padStart(2,"0");
+    return hex;
+}
+function _fromHex(hex){
+    let bytes="";
+    for(let i=0;i<hex.length;i+=2) bytes+=String.fromCharCode(parseInt(hex.substr(i,2),16));
+    return decodeURIComponent(escape(bytes));
+}
+function _authEncode(mac,tier,mode){
+    mode=mode||"ACT";
+    let hex=_toHex(mode+"|"+mac+"|"+tier+"|"+AUTH_SECRET);
+    return hex.toUpperCase().replace(/(.{4})/g,"$1-").replace(/-$/,"");
+}
+function _oldGenActivateCode(mac){
+    let b64=_authB64(mac+"|"+AUTH_SECRET);
+    return b64.replace(/(.{4})/g,"$1-").replace(/-$/,"").toUpperCase();
+}
+function _normAuthCode(c){ return String(c||"").trim().replace(/-/g,"").toUpperCase(); }
+// 已使用过的激活码 / 续期码本地黑名单：历史码全部记录，防止旧续期码重复顺延
+function _authUsedGet(){
+    try{
+        let v=_persistGet("auth_used_codes");
+        let arr=v?JSON.parse(v):[];
+        return Array.isArray(arr)?arr:[];
+    }catch(e){ return []; }
+}
+function _authUsedSave(arr){
+    _persistSet("auth_used_codes", JSON.stringify(arr.slice(-500)));
+}
+function _authUsedHas(code){
+    let c=_normAuthCode(code);
+    return !!c && _authUsedGet().includes(c);
+}
+function _authUsedAdd(code){
+    let c=_normAuthCode(code);
+    if(!c) return;
+    let arr=_authUsedGet();
+    if(!arr.includes(c)){ arr.push(c); _authUsedSave(arr); }
+}
+function _authDecode(code){
+    let c=String(code||"").trim();
+    let hex=c.replace(/-/g,"").toLowerCase();
+    if(/^[0-9a-f]+$/.test(hex) && hex.length%2===0){
+        try{
+            let payload=_fromHex(hex);
+            let parts=payload.split("|");
+            // 新版五段：类型 | 机器码 | 档位 | 随机因子 | 密钥（随机因子仅保证每次生成唯一，不参与授权时长计算）
+            if(parts.length===5 && (parts[0]==="ACT"||parts[0]==="REN") && AUTH_TIERS.hasOwnProperty(parts[2])){
+                return {mode:parts[0],mac:parts[1],tier:parts[2],nonce:parts[3],secret:parts[4]};
+            }
+            // 兼容旧版四段：类型 | 机器码 | 档位 | 密钥
+            if(parts.length===4 && (parts[0]==="ACT"||parts[0]==="REN") && AUTH_TIERS.hasOwnProperty(parts[2])){
+                return {mode:parts[0],mac:parts[1],tier:parts[2],secret:parts[3]};
+            }
+            if(parts.length===3 && AUTH_TIERS.hasOwnProperty(parts[1])){
+                return {mode:"ACT",mac:parts[0],tier:parts[1],secret:parts[2]};
+            }
+            if(parts.length===2){ return {mode:"ACT",mac:parts[0],tier:"PERM",secret:parts[1]}; }
+        }catch(e){}
+    }
+    return null;
+}
+function _verifyCode(mac,input){
+    let d=_authDecode(input);
+    if(d && d.mac===mac && d.secret===AUTH_SECRET) return true;
+    // 兼容旧版两段式 base64 永久码（字符串比对，不解码）
+    return _normAuthCode(input)===_normAuthCode(_oldGenActivateCode(mac));
+}
+let _netTodayDate=null; // 联网获取到的标准时间（Date），用于试用/授权到期判断
+function _today(){
+    if(_netTodayDate){ let d=new Date(_netTodayDate); d.setHours(0,0,0,0); return d; }
+    let d=new Date(); d.setHours(0,0,0,0); return d;
+}
+// 把接口返回的时间值（ISO 字符串或时间戳）转成 Date，失败返回 null
+function _coerceDate(v){
+    if(v==null) return null;
+    if(typeof v==="number"){ const t=new Date(v>1e12?v:v*1000); return isNaN(t.getTime())?null:t; }
+    const t=new Date(String(v)); return isNaN(t.getTime())?null:t;
+}
+// 请求跨域 JSON 时间源，成功返回 Date，失败返回 null
+function _fetchJsonTime(url,pick){
+    return new Promise((resolve)=>{
+        let xhr;
+        try{ xhr=new XMLHttpRequest(); }catch(e){ resolve(null); return; }
+        xhr.open("GET",url,true);
+        xhr.timeout=3000;
+        xhr.onload=()=>{
+            try{
+                const d=JSON.parse(xhr.responseText);
+                resolve(_coerceDate(pick(d)));
+            }catch(e){ resolve(null); }
+        };
+        xhr.onerror=()=>resolve(null);
+        xhr.ontimeout=()=>resolve(null);
+        try{ xhr.send(null); }catch(e){ resolve(null); }
+    });
+}
+// 读取站点响应头 Date（并行请求，谁先返回有效时间就用谁；APK/plus 原生环境可用）
+function _fetchHeaderTime(){
+    return new Promise((resolve)=>{
+        const urls=["https://www.baidu.com","https://www.qq.com","https://www.taobao.com"];
+        let done=false;
+        const finish=(t)=>{ if(!done && t){ done=true; resolve(t); } };
+        urls.forEach((url)=>{
+            let xhr;
+            try{ xhr=new XMLHttpRequest(); }catch(e){ return; }
+            xhr.open("HEAD",url,true);
+            xhr.timeout=2500;
+            xhr.onload=()=>{
+                const h=xhr.getResponseHeader("Date");
+                if(h){ const t=new Date(h); if(!isNaN(t.getTime())) finish(t); }
+            };
+            xhr.onerror=()=>{};
+            xhr.ontimeout=()=>{};
+            try{ xhr.send(null); }catch(e){}
+        });
+        setTimeout(()=>resolve(null),2600);
+    });
+}
+// 多个公开时间源并行竞速：谁先返回有效标准时间就用谁；5 秒内都失败返回 null
+function _fetchNetToday(){
+    return new Promise((resolve)=>{
+        let done=false;
+        const finish=(t)=>{ if(!done && t){ done=true; resolve(t); } };
+        const jsonSources=[
+            {url:"https://worldtimeapi.org/api/timezone/Asia/Shanghai", pick:d=>d.datetime||d.utc_datetime},
+            {url:"https://api.oanor.com/v1/current?timezone=Asia/Shanghai", pick:d=>(d.data&&d.data.datetime)||(d.meta&&d.meta.timestamp)},
+            {url:"https://utctime.app/api/now", pick:d=>d.utc_iso||d.unix},
+            {url:"https://timefyi.com/api/city/beijing/", pick:d=>d.current_time&&d.current_time.datetime}
+        ];
+        jsonSources.forEach((src)=>{ _fetchJsonTime(src.url,src.pick).then(finish); });
+        _fetchHeaderTime().then(finish);
+        setTimeout(()=>resolve(null),5000);
+    });
+}
+function _dateStr(d){ let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0"); return `${y}-${m}-${dd}`; }
+function _diffDays(a,b){ return Math.round((a-b)/86400000); }
+function _recordFromLegacy(){
+    if(_persistGet("auth_ok")!=="1") return null;
+    let mac=_persistGet("auth_mac");
+    if(!mac) return null;
+    let tier=_persistGet("auth_tier")||"PERM";
+    let expire=_persistGet("auth_expire");
+    let code=_persistGet("auth_code");
+    let mode=_persistGet("auth_mode")||"ACT";
+    let expireTs=null;
+    if(expire){ let exp=new Date(expire+"T00:00:00"); if(!isNaN(exp.getTime())) expireTs=exp.getTime()+86399999; }
+    return {ok:"1", mac:mac, tier:tier, expire:expire||"", expireTs:expireTs, code:code||"", mode:mode, savedAt:0, version:2};
+}
+function _readAuthRecord(){
+    let candidates=[];
+    _storageAllGetRaw(AUTH_RECORD_KEY).forEach(function(raw){
+        try{ let r=JSON.parse(raw); if(r && r.ok==="1") candidates.push(r); }catch(e){}
+    });
+    let legacy=_recordFromLegacy();
+    if(legacy) candidates.push(legacy);
+    if(!candidates.length) return null;
+    candidates.sort(function(a,b){ return (b.savedAt||0)-(a.savedAt||0); });
+    return candidates[0];
+}
+function _writeAuthRecord(rec){
+    if(!rec) return;
+    rec.ok="1"; rec.version=2;
+    _persistSet(AUTH_RECORD_KEY, JSON.stringify(rec));
+    _persistSet("auth_ok","1");
+    _persistSet("auth_mac",rec.mac||"");
+    _persistSet("auth_tier",rec.tier||"PERM");
+    _persistSet("auth_code",rec.code||"");
+    _persistSet("auth_mode",rec.mode||"ACT");
+    if(rec.tier==="PERM" || !rec.expire){ _persistRemove("auth_expire"); } else { _persistSet("auth_expire",rec.expire); }
+    _writeAuthFile(rec);
+}
+function _saveActivation(mac,tier,code,mode){
+    mode=mode||"ACT";
+    let base;
+    if(tier==="PERM"){
+        base=null;
+    }else if(mode==="REN"){
+        let oldRec=_readAuthRecord();
+        let oldExp=oldRec && oldRec.expire ? new Date(oldRec.expire+"T00:00:00") : null;
+        let today=_today();
+        base=(oldExp && !isNaN(oldExp.getTime()) && oldExp>today)?oldExp:today;
+    }else{
+        base=_today();
+    }
+    let expire="", expireTs=null;
+    if(base){
+        base.setDate(base.getDate()+AUTH_TIERS[tier].days);
+        expire=_dateStr(base);
+        expireTs=base.getTime()+86399999;
+    }
+    let rec={ok:"1", mac:mac, tier:tier, code:_normAuthCode(code), mode:mode, expire:expire, expireTs:expireTs, savedAt:Date.now(), version:2};
+    _writeAuthRecord(rec);
+}
+function _activationState(fileRec){
+    let rec=_readAuthRecord();
+    if(fileRec && fileRec.ok==="1" && (!rec || (fileRec.savedAt||0)>(rec.savedAt||0))) rec=fileRec;
+    if(!rec || rec.ok!=="1") return {active:false};
+    let mac=rec.mac;
+    let tier=rec.tier||"PERM";
+    let expire=rec.expire;
+    let code=rec.code;
+    let mode=rec.mode||"ACT";
+    if(tier==="PERM" || (!expire && !rec.expireTs)) return {active:true, perm:true, tier:"PERM", mac:mac, code:code, mode:mode};
+    if(rec.expireTs){
+        let remain=Math.ceil((rec.expireTs-Date.now())/86400000);
+        if(remain>=0) return {active:true, perm:false, tier:tier, expire:expire, remain:remain, mac:mac, code:code, mode:mode};
+        return {active:false, expired:true, tier:tier, mac:mac, code:code, mode:mode};
+    }
+    let exp=new Date(expire+"T00:00:00");
+    let remain=_diffDays(exp,_today());
+    if(remain>=0) return {active:true, perm:false, tier:tier, expire:expire, remain:remain, mac:mac, code:code, mode:mode};
+    return {active:false, expired:true, tier:tier, mac:mac, code:code, mode:mode};
+}
+function _trialState(mac){
+    let today=_today();
+    let startStr=_persistGet("trial_start_date");
+    let trialMac=_persistGet("trial_mac");
+    let mismatch=false;
+    if(!startStr){
+        startStr=_dateStr(today);
+        _persistSet("trial_start_date",startStr);
+        if(mac) _persistSet("trial_mac",mac);
+    }else if(mac && trialMac && trialMac!==mac){
+        mismatch=true; // 本机机器码与已绑定的试用记录不一致，不再重新给予试用
+    }
+    let start=new Date(startStr+"T00:00:00");
+    let deadline=new Date(start); deadline.setDate(deadline.getDate()+TRIAL_DAYS);
+    let remain=_diffDays(deadline,today);
+    return {start:startStr, deadline:_dateStr(deadline), remain:remain, active:remain>=0 && !mismatch, mismatch:mismatch};
+}
+function _updateAuthBadge(){
+    let badge=document.getElementById("authBadge");
+    if(!badge) return;
+    let act=_activationState();
+    if(act.active){
+        if(act.perm){ badge.className=""; badge.innerText=""; return; }
+        badge.className="auth-badge-inline active";
+        badge.innerText=`🔑 ${AUTH_TIERS[act.tier].label}授权剩余 ${act.remain} 天`;
+        return;
+    }
+    if(act.expired){ badge.className="auth-badge-inline expired"; badge.innerText="⚠️ 授权已到期，请联系管理员激活"; return; }
+    let tr=_trialState();
+    badge.className="auth-badge-inline trial";
+    badge.innerText=`🎁 试用剩余 ${tr.remain} 天`;
+}
+function _networkIsOffline(){
+    try{
+        if(typeof plus!=="undefined" && plus.networkinfo){
+            var t=plus.networkinfo.getCurrentType();
+            if(t===plus.networkinfo.CONNECTION_NONE) return true;
+        }
+    }catch(e){}
+    if(typeof navigator!=="undefined" && typeof navigator.onLine==="boolean" && !navigator.onLine) return true;
+    return false;
+}
+function _hideBoot(){ var b=document.getElementById("bootMask"); if(b) b.style.display="none"; }
+function _authInit(){
+    let mask=document.getElementById("authMask");
+    let offline=document.getElementById("offlineMask");
+    if(!mask) return;
+    // 无网络直接停用，不进入主程序
+    if(_networkIsOffline()){
+        if(offline) offline.style.display="block";
+        mask.style.display="none";
+        _hideBoot();
+        return;
+    }
+    // 机器码、标准时间、文件备份并行获取，缩短启动等待
+    let macP=_getMachineCode();
+    let netP=_fetchNetToday();
+    let fileP=_readAuthFile();
+    Promise.all([macP,netP,fileP]).then(function(arr){
+        let mac=arr[0], netTime=arr[1], filePayload=arr[2];
+        if(!netTime){
+            if(offline) offline.style.display="block";
+            mask.style.display="none";
+            _hideBoot();
+            return;
+        }
+        _netTodayDate=netTime;
+        if(offline) offline.style.display="none";
+        _authProceed(mac,mask,filePayload);
+        _hideBoot();
+    });
+}
+let _authOpenedFromBadge=false;
+function _clearAuthRecord(){
+    _persistRemove(AUTH_RECORD_KEY);
+    _persistRemove("auth_ok"); _persistRemove("auth_mac");
+    _persistRemove("auth_tier"); _persistRemove("auth_expire");
+    _persistRemove("auth_code"); _persistRemove("auth_mode");
+    _clearAuthFile();
+}
+function _authProceed(mac,mask,filePayload){
+        _authOpenedFromBadge=false;
+        let macText=document.getElementById("authMacText");
+        let sub=document.getElementById("authSub");
+        let input=document.getElementById("authInput");
+        let btn=document.getElementById("authBtn");
+        let err=document.getElementById("authErr");
+
+        let fileRec=filePayload && filePayload.auth ? filePayload.auth : null;
+        if(filePayload && Array.isArray(filePayload.used)){
+            filePayload.used.forEach(function(c){ if(c) _authUsedAdd(c); });
+        }
+        let storedRec=_readAuthRecord();
+        let savedMac=storedRec?storedRec.mac:_persistGet("auth_mac");
+        if(savedMac && savedMac!==mac){
+            _clearAuthRecord();
+            fileRec=null;
+        }else if(fileRec && (!storedRec || (fileRec.savedAt||0)>(storedRec.savedAt||0))){
+            storedRec=fileRec;
+            _writeAuthRecord(fileRec);
+        }
+        let act=_activationState(fileRec);
+        if(act.code) _authUsedAdd(act.code);
+
+        // 1) 已激活且设备一致、授权未过期 → 直接放行，并把记录回写到所有持久化位置
+        if(act.active && act.mac===mac){
+            let healRec=storedRec || fileRec;
+            if(healRec) _writeAuthRecord(healRec);
+            mask.style.display="none"; _updateAuthBadge(); return;
+        }
+
+        // 2) 试用判断：首次打开记录试用开始日期，按自然天计算，共7天（到期日之前放行）
+        let tr=_trialState(mac);
+        let trialBtn=document.getElementById("authTrialBtn");
+        if(trialBtn) trialBtn.style.display="none";
+        if(tr.active){ mask.style.display="none"; _updateAuthBadge(); return; }
+
+        // 3) 试用到期 / 设备码已试用过 / 授权到期 → 显示激活页
+        mask.style.display="block";
+        if(tr.mismatch){
+            sub.innerText="该设备已使用过试用，不能再次试用，请输入激活码继续使用";
+        }else if(act.expired){
+            sub.innerText=`授权已到期（${AUTH_TIERS[act.tier].label}），请输入激活码继续使用`;
+        }else{
+            sub.innerText="7 天试用已结束，请输入激活码继续使用";
+        }
+        macText.innerText=mac;
+        err.innerText="";
+        _bindAuthBtn(mac,mask,btn,input,err);
+}
+function _bindAuthBtn(mac,mask,btn,input,err){
+        btn.onclick=function(){
+            let code=input.value.trim();
+            if(!code){ err.innerText="请输入激活码"; return; }
+            let d=_authDecode(code);
+            let oldPerm=_normAuthCode(code)===_normAuthCode(_oldGenActivateCode(mac));
+            if(!d && !oldPerm){
+                err.style.color="#dc2626";
+                err.innerText="激活码格式错误，请核对后重新输入";
+                return;
+            }
+            if(d && d.mac!==mac){
+                err.style.color="#dc2626";
+                err.innerText="激活码与本机机器码不匹配，请核对本机机器码";
+                return;
+            }
+            if(d && d.secret!==AUTH_SECRET){
+                err.style.color="#dc2626";
+                err.innerText="激活码校验失败，请联系管理员";
+                return;
+            }
+            if(oldPerm && !d) d={mode:"ACT",mac:mac,tier:"PERM",secret:AUTH_SECRET};
+            let storedCode=_persistGet("auth_code");
+            if(storedCode) _authUsedAdd(storedCode);
+            if(_authUsedHas(code)){
+                err.style.color="#dc2626";
+                err.innerText="该激活码 / 续期码已使用过，不能重复使用";
+                return;
+            }
+            let act=_activationState();
+            if(d.mode==="REN"){
+                if(!act.active){
+                    err.style.color="#dc2626";
+                    err.innerText="当前无有效授权，请先使用新激活码激活";
+                    return;
+                }
+                _saveActivation(mac,d.tier,code,"REN");
+                _authUsedAdd(code);
+            }else{
+                if(act.active && act.mac===mac){
+                    err.style.color="#dc2626";
+                    err.innerText="当前已有有效授权；如需延长有效期，请联系管理员";
+                    return;
+                }
+                _saveActivation(mac,d.tier,code,"ACT");
+                _authUsedAdd(code);
+            }
+            let savedRec=_readAuthRecord();
+            _writeAuthFile(savedRec);
+            if(!savedRec || savedRec.mac!==mac || savedRec.code!==_normAuthCode(code)){
+                err.style.color="#dc2626";
+                err.innerText="授权信息保存失败，请检查本地存储后重试";
+                return;
+            }
+            err.style.color="#16a34a";
+            err.innerText=d.mode==="REN"?"续期成功":"激活成功";
+            setTimeout(function(){ mask.style.display="none"; _updateAuthBadge(); if(typeof remind_showAlert==="function") remind_showAlert(); },400);
+        };
+}
+// 点击试用/授权角标：提前打开激活页，读取并显示本机机器码
+function openAuthMask(){
+    let mask=document.getElementById("authMask");
+    if(!mask) return;
+    let macText=document.getElementById("authMacText");
+    let sub=document.getElementById("authSub");
+    let input=document.getElementById("authInput");
+    let btn=document.getElementById("authBtn");
+    let err=document.getElementById("authErr");
+    let trialBtn=document.getElementById("authTrialBtn");
+    _authOpenedFromBadge=true;
+    _getMachineCode().then(function(mac){
+        if(macText) macText.innerText=mac;
+        if(err) err.innerText="";
+        let tr=_trialState(mac);
+        if(trialBtn && _isApp()) trialBtn.style.display="none";
+        if(tr.active && !_isApp()){
+            if(sub) sub.innerText=`试用中（剩余 ${tr.remain} 天），可继续试用，也可输入激活码提前激活`;
+            if(trialBtn) trialBtn.style.display="block";
+        }else{
+            if(sub) sub.innerText="请输入激活码继续使用（可先复制本机机器码发给管理员）";
+            if(trialBtn) trialBtn.style.display="none";
+        }
+        _bindAuthBtn(mac,mask,btn,input,err);
+        mask.style.display="block";
+    });
+}
+// 关闭激活页（从角标打开时可返回主界面）
+function closeAuthMask(){
+    let mask=document.getElementById("authMask");
+    if(!mask) return;
+    if(!_authOpenedFromBadge){
+        let err=document.getElementById("authErr");
+        let sub=document.getElementById("authSub");
+        if(err){ err.style.color="#dc2626"; err.innerText="当前为授权锁定状态，请输入激活码后继续使用"; }
+        if(sub) sub.innerText="当前为授权锁定状态，请输入激活码后继续使用";
+        return;
+    }
+    mask.style.display="none";
+}
+// 激活页内：继续试用（仅试用有效期内可见）
+function continueTrial(){
+    _getMachineCode().then(function(mac){
+        let mask=document.getElementById("authMask");
+        let tr=_trialState(mac);
+        if(tr.active){
+            if(mask) mask.style.display="none";
+            _updateAuthBadge();
+        }else{
+            let sub=document.getElementById("authSub");
+            let trialBtn=document.getElementById("authTrialBtn");
+            if(sub) sub.innerText="试用已结束，请输入激活码继续使用";
+            if(trialBtn) trialBtn.style.display="none";
+        }
+    });
+}
+if(typeof plus!=="undefined"){
+    document.addEventListener("plusready",_authInit);
+}else{
+    if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",_authInit); }
+    else{ _authInit(); }
+}
+/* ========== 认证模块结束 ========== */
+
+const KEY_CAR_LIST = "oilCarList";
+const KEY_RECORDS = "oilRecords";
+const KEY_REPAIRS = "repairRecords";
+function base_getCarList(){
+    let s=localStorage.getItem(KEY_CAR_LIST);
+    return s?JSON.parse(s):[];
+}
+function base_saveCarList(cars){
+    localStorage.setItem(KEY_CAR_LIST,JSON.stringify(cars));
+}
+function base_getRecords(){
+    let s=localStorage.getItem(KEY_RECORDS);
+    return s?JSON.parse(s):[];
+}
+function base_saveRecords(list){
+    localStorage.setItem(KEY_RECORDS,JSON.stringify(list));
+}
+function base_getRepairs(){
+    let s=localStorage.getItem(KEY_REPAIRS);
+    return s?JSON.parse(s):[];
+}
+function base_saveRepairs(list){
+    localStorage.setItem(KEY_REPAIRS,JSON.stringify(list));
+}
+/* ===== 备份导入：合并去重辅助 ===== */
+function _normText(v){ return String(v==null?"":v).trim(); }
+function _carUniqueKey(c){ return _normText(c&&c.name)+"|"+_normText(c&&c.type); }
+function _recordUniqueKey(r){
+    return _normText(r&&r.carNo)+"|"+_normText(r&&r.mode)+"|"+_normText(r&&r.time)+"|"+JSON.stringify(r&&r.data||{});
+}
+function _repairUniqueKey(r){
+    return _normText(r&&r.carNo)+"|"+_normText(r&&r.time)+"|"+_normText(r&&r.item)+"|"+_normText(r&&r.money)+"|"+_normText(r&&r.mileage)+"|"+_normText(r&&r.note);
+}
+function _mergeUniqueList(oldArr,newArr,keyFn){
+    oldArr=Array.isArray(oldArr)?oldArr:[];
+    newArr=Array.isArray(newArr)?newArr:[];
+    const seen=new Set();
+    const out=[];
+    oldArr.forEach(function(it){
+        const k=keyFn(it); if(!k) return;
+        if(!seen.has(k)){ seen.add(k); out.push(it); }
+    });
+    let added=0, dup=0;
+    newArr.forEach(function(it){
+        const k=keyFn(it); if(!k) return;
+        if(seen.has(k)){ dup++; return; }
+        seen.add(k); out.push(it); added++;
+    });
+    return {list:out, added:added, dup:dup};
+}
+function _mergeRemindSettings(oldRemind,newRemind){
+    const out=Object.assign({}, oldRemind||{});
+    Object.keys(newRemind||{}).forEach(function(carNo){
+        out[carNo]=Object.assign({}, newRemind[carNo]||{}, out[carNo]||{});
+    });
+    return out;
+}
+/* ===== 导出保存：写入手机公共 Download/车辆记录 目录 ===== */
+function _safeFileName(name){
+    return String(name||"导出文件").replace(/[\\\/:*?"<>|\r\n]/g,"_").trim();
+}
+/* 统一文件名：当前车辆 2026年12月10日、04时00分-车号；全部 2026年12月10日-04时00分-全部车辆记录 */
+function _exportFileBase(scope, ext){
+    let now = new Date();
+    let y = now.getFullYear();
+    let m = now.getMonth() + 1;
+    let d = now.getDate();
+    let hh = String(now.getHours()).padStart(2, "0");
+    let mi = String(now.getMinutes()).padStart(2, "0");
+    let base;
+    if(scope === "all") base = `${y}年${m}月${d}日-${hh}时${mi}分-全部车辆记录`;
+    else base = `${y}年${m}月${d}日、${hh}时${mi}分-${carSelectDom.value}`;
+    return _safeFileName(base) + "." + ext;
+}
+function _toastSaved(path, filename){
+    alert("导出成功\n文件名："+filename+"\n保存位置："+path);
+}
+function _androidSDK(){
+    try{
+        let Build = plus.android.importClass("android.os.Build");
+        return parseInt(Build.VERSION.SDK_INT) || 0;
+    }catch(e){ return 0; }
+}
+/* Android 10 及以上：MediaStore 写入 Download/车辆记录，无需存储权限 */
+function _saveByMediaStore(content, filename, mime){
+    let uri = null, resolver = null;
+    try{
+        if(_androidSDK() < 29) return "";
+        let main = plus.android.runtimeMainActivity();
+        let ContentValues = plus.android.importClass("android.content.ContentValues");
+        let MediaStore = plus.android.importClass("android.provider.MediaStore");
+        let values = new ContentValues();
+        values.put("_display_name", filename);
+        values.put("mime_type", mime);
+        values.put("relative_path", "Download/车辆记录");
+        resolver = main.getContentResolver();
+        plus.android.importClass(resolver);
+        uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if(!uri) return "";
+        let os = resolver.openOutputStream(uri);
+        if(!os) throw new Error("openOutputStream null");
+        plus.android.importClass(os);
+        let OutputStreamWriter = plus.android.importClass("java.io.OutputStreamWriter");
+        let writer = new OutputStreamWriter(os, "UTF-8");
+        plus.android.importClass(writer);
+        writer.write(content);
+        writer.flush();
+        writer.close();
+        return "Download/车辆记录/" + filename;
+    }catch(e){
+        try{ if(uri && resolver) resolver.delete(uri, null, null); }catch(err){}
+        return "";
+    }
+}
+/* Android 9 及以下：文件方式写入 Download/车辆记录 */
+function _saveByFileApi(content, filename){
+    try{
+        let Environment = plus.android.importClass("android.os.Environment");
+        let File = plus.android.importClass("java.io.File");
+        let FileOutputStream = plus.android.importClass("java.io.FileOutputStream");
+        let OutputStreamWriter = plus.android.importClass("java.io.OutputStreamWriter");
+        let dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "车辆记录");
+        plus.android.importClass(dir);
+        if(!dir.exists()) dir.mkdirs();
+        let target = new File(dir, filename);
+        plus.android.importClass(target);
+        let fos = new FileOutputStream(target);
+        plus.android.importClass(fos);
+        let writer = new OutputStreamWriter(fos, "UTF-8");
+        plus.android.importClass(writer);
+        writer.write(content);
+        writer.flush();
+        writer.close();
+        return dir.getAbsolutePath() + "/" + filename;
+    }catch(e){ return ""; }
+}
+function base_downloadFile(content, filename, type){
+    filename = _safeFileName(filename);
+    let mime = type || "text/plain";
+    if(typeof plus !== "undefined" && plus.android){
+        let saved = _saveByMediaStore(content, filename, mime);
+        if(saved){ _toastSaved(saved, filename); return; }
+        saved = _saveByFileApi(content, filename);
+        if(saved){ _toastSaved(saved, filename); return; }
+        try{
+            plus.android.requestPermissions(["android.permission.WRITE_EXTERNAL_STORAGE"], function(res){
+                let granted = false;
+                try{ granted = !!(res && res.granted && res.granted.length > 0); }catch(e){}
+                if(granted){
+                    let again = _saveByFileApi(content, filename);
+                    if(again){ _toastSaved(again, filename); return; }
+                }
+                _fallbackSave(content, filename, mime);
+            });
+            return;
+        }catch(e){}
+    }
+    if(typeof plus !== "undefined" && plus.io && plus.io.requestFileSystem){
+        _fallbackSave(content, filename, mime);
+        return;
+    }
+    _webDownloadFile(content, filename, mime);
+}
+/* 兜底：应用私有目录，保证导出不失败 */
+function _fallbackSave(content, filename, type){
+    let fail = function(){ _webDownloadFile(content, filename, type); };
+    try{
+        plus.io.requestFileSystem(plus.io.PRIVATE_DOC, function(fs){
+            fs.root.getDirectory("downloads", {create:true}, function(dir){
+                dir.getFile(filename, {create:true}, function(entry){
+                    entry.createWriter(function(writer){
+                        writer.onwrite = function(){
+                            alert("导出成功\n文件名：" + filename + "\n保存位置：" + (entry.fullPath || filename) + "\n提示：该目录为应用专属目录，可用系统文件管理器搜索文件名查找");
+                        };
+                        writer.onerror = fail;
+                        writer.write(content);
+                    }, fail);
+                }, fail);
+            }, fail);
+        }, fail);
+    }catch(e){ fail(); }
+}
+function _webDownloadFile(content, filename, type){
+    try{
+        let blob = new Blob([content], {type: type || "text/plain"});
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    }catch(e){ alert("导出失败：" + e.message); }
+}
+let tempAddCarMode = "";
+const maskDom = document.getElementById("addCarMask");
+const newCarInputDom = document.getElementById("newCarInput");
+function openAddCarModal(mode){
+    tempAddCarMode = mode;
+    newCarInputDom.value = "";
+    maskDom.style.display="flex";
+}
+function modalCancel(){
+    maskDom.style.display="none";
+    if(tempAddCarMode==="fuel") fuel_fillSelect();
+    if(tempAddCarMode==="ev") ev_fillSelect();
+    if(tempAddCarMode==="phev") phev_fillSelect();
+    if(tempAddCarMode==="repair") repair_fillSelect();
+}
+function modalConfirm(){
+    let newCarName = newCarInputDom.value.trim();
+    maskDom.style.display="none";
+    if(!newCarName){
+        if(tempAddCarMode==="fuel") fuel_fillSelect();
+        if(tempAddCarMode==="ev") ev_fillSelect();
+        if(tempAddCarMode==="phev") phev_fillSelect();
+        if(tempAddCarMode==="repair") repair_fillSelect();
+        return;
+    }
+    if(tempAddCarMode === "fuel") fuel_doAddCar(newCarName);
+    else if(tempAddCarMode === "ev") ev_doAddCar(newCarName);
+    else if(tempAddCarMode === "phev") phev_doAddCar(newCarName);
+    else if(tempAddCarMode === "repair") repair_doAddCar(newCarName);
+}
+let fuel_lastSelectCar = "";
+let ev_lastSelectCar = "";
+let phev_lastSelectCar = "";
+let repair_lastSelectCar = "";
+let currentActiveMode = "fuel";
+const saveBtn = document.getElementById('saveBtn');
+const carSelectDom = document.getElementById('carSelect');
+function handleCarSelectChange(){
+    let v=carSelectDom.value;
+    if(currentActiveMode === "fuel"){
+        if(v==="__ADD__") openAddCarModal("fuel");
+        else { fuel_lastSelectCar = v; fuel_renderTableAndStat(); }
+    }else if(currentActiveMode === "ev"){
+        if(v==="__ADD__") openAddCarModal("ev");
+        else { ev_lastSelectCar = v; ev_renderTableAndStat(); }
+    }else if(currentActiveMode === "phev"){
+        if(v==="__ADD__") openAddCarModal("phev");
+        else { phev_lastSelectCar = v; phev_renderTableAndStat(); }
+    }else if(currentActiveMode === "repair"){
+        if(v==="__ADD__") openAddCarModal("repair");
+        else { repair_lastSelectCar = v; repair_renderTableAndStat(); }
+    }
+    // 选中车辆后，该车仍有未处理提醒则再次弹窗
+    remind_refreshDoneButtons(v);
+    remind_checkSelectedAlert();
+}
+
+/* ===== 维修保养：公共方法 ===== */
+function repair_getSum(carNo){
+    return base_getRepairs().filter(r=>r.carNo===carNo).reduce((a,b)=>a+Number(b.money||0),0);
+}
+function repair_getFilteredSum(carNo){
+    return base_getRepairs().filter(r=>r.carNo===carNo && _recordMatchFilter(r.time)).reduce((a,b)=>a+Number(b.money||0),0);
+}
+function repair_summaryHtml(carNo, energyMoney){
+    if(carNo==="__ADD__" || !carNo) return "";
+    let rs=repair_getFilteredSum(carNo);
+    let total=Number(energyMoney||0)+rs;
+    return `｜​维保费用：⁠${rs.toFixed(2)}元｜​车辆总支出：⁠${total.toFixed(2)}元`;
+}
+function repair_clearInput(){
+    document.getElementById('repair_item').value="保养";
+    document.getElementById('repair_item_btn').innerText="保养";
+    document.getElementById('repair_money').value="";
+    document.getElementById('repair_km').value="";
+    document.getElementById('repair_note').value="";
+    repairSaveBtn.classList.remove('flash-active');
+}
+function repair_toggleOptions(){
+    document.getElementById('repair_item_wrap').classList.toggle('open');
+}
+function repair_setItem(v){
+    document.getElementById('repair_item').value=v;
+    document.getElementById('repair_item_btn').innerText=v;
+    document.getElementById('repair_item_wrap').classList.remove('open');
+    repair_flash();
+}
+// 保险/审车选项仅在对应提醒待办时出现，办结（顺延一年）后自动隐藏
+function repair_refreshItemOptions(carNo){
+    let box=document.getElementById("repair_item_options");
+    let btn=document.getElementById("repair_item_btn");
+    let hidden=document.getElementById("repair_item");
+    if(!box||!btn||!hidden) return;
+    let hasInspect=false,hasInsurance=false;
+    if(carNo && carNo!=="__ADD__"){
+        let msgs=remind_compute(carNo);
+        hasInspect=msgs.some(x=>x.kind==="inspect"&&(x.level==="warn"||x.level==="expired"));
+        hasInsurance=msgs.some(x=>x.kind==="insurance"&&(x.level==="warn"||x.level==="expired"));
+    }
+    let carType=carNo && carNo!=="__ADD__" ? remind_getType(carNo) : "";
+    let opts = carType==="phev" ? ["油保养","电保养","总保养","维修"] : ["保养","维修"];
+    if(hasInsurance) opts.push("保险");
+    if(hasInspect) opts.push("审车");
+    box.innerHTML="";
+    opts.forEach(v=>{
+        let d=document.createElement("div");
+        d.className="cs-option";
+        d.innerText=v;
+        d.onclick=function(){ repair_setItem(v); };
+        box.appendChild(d);
+    });
+    if(!opts.includes(hidden.value)){ hidden.value=carType==="phev"?"油保养":"保养"; btn.innerText=hidden.value; }
+}
+document.addEventListener('click',function(e){
+    var w=document.getElementById('repair_item_wrap');
+    if(w && !w.contains(e.target)) w.classList.remove('open');
+});
+const repairSaveBtn=document.getElementById('repairSaveBtn');
+function repair_flash(){
+    let item=document.getElementById('repair_item').value.trim();
+    let money=Number(document.getElementById('repair_money').value);
+    if(item && money>0){ repairSaveBtn.classList.add('flash-active'); }
+    else{ repairSaveBtn.classList.remove('flash-active'); }
+}
+function repair_getBadgeClass(carNo){
+    let cars=base_getCarList();
+    let c=cars.find(x=>x.name===carNo);
+    if(!c) return "repair";
+    if(c.type==="fuel") return "fuel";
+    if(c.type==="repair") return "repair";
+    return "newenergy";
+}
+function repair_buildRow(listItem,listIndex){
+    let t=_fmtTime(listItem.time).split(' ');
+    let datePart=t[0]||"";
+    let timePart=t[1]||"";
+    let mileage=listItem.mileage?Number(listItem.mileage).toFixed(1):"--";
+    let note=listItem.note||"--";
+    return `<tr>
+        <td><div class="badge-car ${repair_getBadgeClass(listItem.carNo)}">${listItem.carNo}</div></td>
+        <td>${datePart}<br>${timePart}</td>
+        <td>${listItem.item||"--"}</td>
+        <td>${mileage}</td>
+        <td>${(Number(listItem.money)||0).toFixed(2)}</td>
+        <td>${note}</td>
+        <td><button class="del-btn" onclick="repair_del(${listIndex})">删除</button></td>
+    </tr>`;
+}
+function repair_fillSelect(){
+    carSelectDom.innerHTML="";
+    let addOpt=document.createElement('option');
+    addOpt.value="__ADD__";
+    addOpt.innerText="+ 新增车辆";
+    carSelectDom.appendChild(addOpt);
+    let cars=base_getCarList();
+    cars.forEach(car=>{
+        let opt=document.createElement('option');
+        opt.value=car.name;
+        opt.innerText=car.name;
+        carSelectDom.appendChild(opt);
+    });
+    if(cars.some(x=>x.name === repair_lastSelectCar)){
+        carSelectDom.value = repair_lastSelectCar;
+    }else{
+        if(cars.length>0){
+            carSelectDom.value = cars[0].name;
+            repair_lastSelectCar = cars[0].name;
+        }else{
+            carSelectDom.value = "__ADD__";
+            repair_lastSelectCar = "";
+        }
+    }
+}
+function repair_doAddCar(newCar){
+    let cars=base_getCarList();
+    const exist = cars.find(x=>x.name===newCar);
+    if(exist){
+        alert("该车辆已经存在");
+        repair_lastSelectCar = newCar;
+        repair_fillSelect();
+        repair_renderTableAndStat();
+        return;
+    }
+    cars.push({name:newCar, type:"repair"});
+    base_saveCarList(cars);
+    repair_lastSelectCar = newCar;
+    repair_fillSelect();
+    repair_renderTableAndStat();
+}
+function repair_renderTableAndStat(){
+    let selectedCar=carSelectDom.value;
+    let tbody=document.getElementById('repairTableBody');
+    tbody.innerHTML="";
+    if(selectedCar==="__ADD__"){
+        document.getElementById("totalBarText").innerHTML = "汇总统计｜​请选择车辆";
+        remind_syncForm("");
+        remind_renderNotice("");
+        return;
+    }
+    let all=base_getRepairs();
+    let list=all.filter(r=>r.carNo===selectedCar && _recordMatchFilter(r.time));
+    let sumRepair=0;
+    list.forEach(r=>{
+        sumRepair += Number(r.money||0);
+        tbody.innerHTML += repair_buildRow(r, all.indexOf(r));
+    });
+    let energyMoney=0;
+    base_getRecords().forEach(rec=>{
+        if(rec.carNo===selectedCar && _recordMatchFilter(rec.time)){
+            let d=rec.data||{};
+            energyMoney += Number(d.money||d.oilMoney||0)+Number(d.eleMoney||0);
+        }
+    });
+    let totalAll=energyMoney+sumRepair;
+    document.getElementById("totalBarText").innerHTML = `汇总统计：⁠维保记录 ${list.length} 条｜​维保费用：⁠${sumRepair.toFixed(2)}元｜​能耗费用：⁠${energyMoney.toFixed(2)}元｜​车辆总支出：⁠${totalAll.toFixed(2)}元`;
+    remind_syncForm(selectedCar);
+    remind_renderNotice(selectedCar);
+}
+function repair_renderTable(){ repair_renderTableAndStat(); }
+function repair_clearCarRecords(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定清空【${sel}】所有维保记录？不可恢复！`))return;
+    repair_clearCar(sel);
+    repair_renderTableAndStat();
+}
+function repair_deleteCar(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定删除车辆【${sel}】以及全部维保记录？`))return;
+    let cars=base_getCarList().filter(c=>c.name!==sel);
+    base_saveCarList(cars);
+    repair_purgeCarRepairs(sel);
+    remind_purgeCar(sel);
+    repair_lastSelectCar = "";
+    repair_fillSelect();
+    repair_renderTableAndStat();
+}
+function repair_saveRecord(){
+    let carNo=carSelectDom.value;
+    if(carNo==="__ADD__"){alert("请先下拉选择车辆，+新增车辆用来添加新车");return;}
+    let item=document.getElementById('repair_item').value.trim();
+    let money=Number(document.getElementById('repair_money').value);
+    let km=document.getElementById('repair_km').value;
+    let note=document.getElementById('repair_note').value.trim();
+    if(!item){alert("请填写维保项目");return;}
+    if(!money || money<=0){alert("请填写有效的维保费用");return;}
+    let rec={carNo:carNo,time:new Date().toLocaleString(),item:item,money:money,mileage:km,note:note};
+    let list=base_getRepairs();
+    list.unshift(rec);
+    base_saveRepairs(list);
+    // 保养办结后按档位重置对应里程基准：油保养只重置油里程，电保养只重置电里程，总保养只重置油电总里程
+    if(item==="保养"||item==="油保养"||item==="电保养"||item==="总保养"){
+        let o=remind_getSettings();
+        let st=remind_getOne(carNo);
+        let m=remind_getMileage(carNo);
+        if(remind_getType(carNo)==="phev"){
+            if(item==="油保养"){ st.baseOilKm=m.oilKm; }
+            else if(item==="电保养"){ st.baseEleKm=m.eleKm; }
+            else if(item==="总保养"){ st.baseTotalKm=m.totalKm; }
+            else{ st.baseTotalKm=m.totalKm; } // 旧版“保养”记录兼容：按总里程基准重置
+        }else{
+            st.baseKm=m.totalKm;
+        }
+        o[carNo]=st;
+        remind_saveSettings(o);
+    }
+    // 登记“审车/保险”记录等同办结：对应到期日顺延一年，本年度提醒不再显示
+    else if(item==="审车"){
+        remind_postpone("inspect",carNo);
+    }else if(item==="保险"){
+        remind_postpone("insurance",carNo);
+    }
+    repair_clearInput();
+    refreshStat();
+    remind_syncForm(carNo);
+    remind_renderNotice(carNo);
+}
+function repair_del(idx){
+    let list=base_getRepairs();
+    list.splice(idx,1);
+    base_saveRepairs(list);
+    refreshStat();
+}
+function repair_purgeCarRepairs(carNo){
+    let list=base_getRepairs().filter(r=>r.carNo!==carNo);
+    base_saveRepairs(list);
+}
+function repair_clearCar(carNo){
+    let list=base_getRepairs().filter(r=>r.carNo!==carNo);
+    base_saveRepairs(list);
+}
+
+/* ========== 保养 / 年审 / 保险提醒模块（新增，独立于原有业务逻辑） ========== */
+const KEY_REMIND = "carRemindSettings";
+function remind_getSettings(){
+    let s=localStorage.getItem(KEY_REMIND);
+    return s?JSON.parse(s):{};
+}
+function remind_saveSettings(o){
+    localStorage.setItem(KEY_REMIND,JSON.stringify(o));
+}
+function remind_getOne(carNo){
+    let o=remind_getSettings();
+    if(!o[carNo]) o[carNo]={intervalKm:5000,oilIntervalKm:5000,eleIntervalKm:5000,totalIntervalKm:5000,inspectDate:"",insuranceDate:"",baseKm:0,baseOilKm:0,baseEleKm:0,baseTotalKm:0};
+    if(typeof o[carNo].intervalKm!=="number") o[carNo].intervalKm=5000;
+    if(typeof o[carNo].oilIntervalKm!=="number") o[carNo].oilIntervalKm=5000;
+    if(typeof o[carNo].eleIntervalKm!=="number") o[carNo].eleIntervalKm=5000;
+    if(typeof o[carNo].totalIntervalKm!=="number") o[carNo].totalIntervalKm=5000;
+    if(typeof o[carNo].baseKm!=="number") o[carNo].baseKm=0;
+    if(typeof o[carNo].baseOilKm!=="number") o[carNo].baseOilKm=0;
+    if(typeof o[carNo].baseEleKm!=="number") o[carNo].baseEleKm=0;
+    if(typeof o[carNo].baseTotalKm!=="number") o[carNo].baseTotalKm=0;
+    return o[carNo];
+}
+// 汇总该车油/电行驶里程（燃油车计入油里程，电车计入电里程，插混/增程油电分开统计）
+function remind_getMileage(carNo){
+    let oilKm=0,eleKm=0,totalKm=0;
+    base_getRecords().forEach(rec=>{
+        if(rec.carNo!==carNo) return;
+        let d=rec.data||{};
+        if(rec.mode==="fuel"){
+            let k=Number(d.km||0); oilKm+=k; totalKm+=k;
+        }else if(rec.mode==="ev"){
+            let k=Number(d.km||0); eleKm+=k; totalKm+=k;
+        }else if(rec.mode==="phev"){
+            let ok=Number(d.oilKm||0),ek=Number(d.eleKm||0);
+            oilKm+=ok; eleKm+=ek; totalKm+=ok+ek;
+        }
+    });
+    return {oilKm:oilKm,eleKm:eleKm,totalKm:totalKm};
+}
+function remind_today(){
+    let d=new Date(); d.setHours(0,0,0,0); return d;
+}
+function remind_getType(carNo){
+    let c=base_getCarList().find(x=>x.name===carNo);
+    return c?c.type:"repair";
+}
+// 计算当前车辆提醒信息：level 为 expired(已过期)/warn(临期)/ok(正常)
+function remind_compute(carNo){
+    let msgs=[];
+    if(!carNo || carNo==="__ADD__") return msgs;
+    let st=remind_getOne(carNo);
+    let m=remind_getMileage(carNo);
+    let carType=remind_getType(carNo);
+
+    if(carType==="phev"){
+        // 插混/增程：油里程、电里程、油电总里程分开设保养间隔、分别计里程
+        let oilInterval=Number(st.oilIntervalKm)||5000;
+        let eleInterval=Number(st.eleIntervalKm)||5000;
+        let totalInterval=Number(st.totalIntervalKm)||5000;
+        let oilDriven=m.oilKm-(Number(st.baseOilKm)||0); if(oilDriven<0)oilDriven=0;
+        let eleDriven=m.eleKm-(Number(st.baseEleKm)||0); if(eleDriven<0)eleDriven=0;
+        let totalDriven=m.totalKm-(Number(st.baseTotalKm)||0); if(totalDriven<0)totalDriven=0;
+        let oilRemain=oilInterval-oilDriven;
+        let eleRemain=eleInterval-eleDriven;
+        let totalRemain=totalInterval-totalDriven;
+        let oilLevel=oilRemain<0?"expired":(oilRemain<=100?"warn":"ok");
+        let eleLevel=eleRemain<0?"expired":(eleRemain<=100?"warn":"ok");
+        let totalLevel=totalRemain<0?"expired":(totalRemain<=100?"warn":"ok");
+        let maintainLevel = oilLevel==="expired"||eleLevel==="expired"||totalLevel==="expired" ? "expired" : (oilLevel==="warn"||eleLevel==="warn"||totalLevel==="warn" ? "warn" : "ok");
+        let oilWord = oilRemain<0 ? `油保养已超出保养设定里程 ${Math.abs(oilRemain).toFixed(1)} km` : `距油保养 ${Math.max(0,oilRemain).toFixed(1)} km`;
+        let eleWord = eleRemain<0 ? `电保养已超出保养设定里程 ${Math.abs(eleRemain).toFixed(1)} km` : `距电保养 ${Math.max(0,eleRemain).toFixed(1)} km`;
+        let totalWord = totalRemain<0 ? `总保养已超出保养设定里程 ${Math.abs(totalRemain).toFixed(1)} km` : `距总保养 ${Math.max(0,totalRemain).toFixed(1)} km`;
+        let oilTxt=`油里程已行驶 ${oilDriven.toFixed(1)} km，${oilWord}（间隔 ${oilInterval} km）`;
+        let eleTxt=`电里程已行驶 ${eleDriven.toFixed(1)} km，${eleWord}（间隔 ${eleInterval} km）`;
+        let totalTxt=`油电总里程已行驶 ${totalDriven.toFixed(1)} km，${totalWord}（间隔 ${totalInterval} km）`;
+        let mileDesc=`油里程 ${m.oilKm.toFixed(1)} km｜电里程 ${m.eleKm.toFixed(1)} km｜总里程 ${m.totalKm.toFixed(1)} km`;
+        if(maintainLevel!=="ok"){
+            msgs.push({level:maintainLevel,text:`🔧 保养提醒：${oilTxt}；${eleTxt}；${totalTxt}（提前 100 km 提醒）。${mileDesc}`,voice:{kind:"maintain",type:"phev",oilInterval:oilInterval,eleInterval:eleInterval,totalInterval:totalInterval,oilDriven:oilDriven,oilRemain:oilRemain,eleDriven:eleDriven,eleRemain:eleRemain,totalDriven:totalDriven,totalRemain:totalRemain}});
+        }else{
+            msgs.push({level:"ok",text:`🔧 保养进度：${oilTxt}；${eleTxt}；${totalTxt}。${mileDesc}`});
+        }
+    }else{
+        // 其他车型：按总行驶里程一个保养间隔
+        let interval=Number(st.intervalKm)||5000;
+        let driven=m.totalKm-(Number(st.baseKm)||0); if(driven<0)driven=0;
+        let remain=interval-driven;
+        let maintainLevel = remain<0 ? "expired" : (remain<=100 ? "warn" : "ok");
+        let remainWord = remain<0 ? `已超出保养设定里程 ${Math.abs(remain).toFixed(1)} km` : `距下次保养 ${remain.toFixed(1)} km`;
+        if(maintainLevel==="expired"){
+            msgs.push({level:"expired",text:`🔧 已超出保养设定里程 ${Math.abs(remain).toFixed(1)} km，请及时保养（间隔 ${interval} km）`,voice:{kind:"maintain",type:"normal",interval:interval,driven:driven,remain:remain}});
+        }else if(maintainLevel==="warn"){
+            msgs.push({level:"warn",text:`🔧 即将到保养里程，已行驶 ${driven.toFixed(1)} km，剩余 ${remain.toFixed(1)} km（间隔 ${interval} km，提前 100 km 提醒）`,voice:{kind:"maintain",type:"normal",interval:interval,driven:driven,remain:remain}});
+        }else{
+            msgs.push({level:"ok",text:`🔧 保养进度：已行驶 ${driven.toFixed(1)} km，距下次保养 ${remain.toFixed(1)} km（间隔 ${interval} km）`});
+        }
+    }
+
+    // 年审 / 保险：过期标红，90 天内临期标黄
+    let today=remind_today();
+    [["年审",st.inspectDate,"inspect"],["保险",st.insuranceDate,"insurance"]].forEach(pair=>{
+        let label=pair[0],date=pair[1],kind=pair[2];
+        if(!date) return;
+        let d=new Date(date+"T00:00:00");
+        if(isNaN(d.getTime())) return;
+        let diffDays=Math.round((d-today)/86400000);
+        if(diffDays<0){
+            msgs.push({level:"expired",kind:kind,voice:{kind:kind,level:"expired"},text:`📅 ${label}已过期 ${Math.abs(diffDays)} 天，请尽快办理！`});
+        }else if(diffDays<=90){
+            msgs.push({level:"warn",kind:kind,voice:{kind:kind,level:"warn"},text:`📅 ${label}即将到期，${date} 到期，剩余 ${diffDays} 天（提前 3 个月提醒）。`});
+        }else{
+            msgs.push({level:"ok",kind:kind,text:`📅 ${label} ${date} 到期，剩余 ${diffDays} 天。`});
+        }
+    });
+    return msgs;
+}
+function remind_syncForm(carNo){
+    let inpI=document.getElementById("remind_intervalKm");
+    let inpOil=document.getElementById("remind_oilIntervalKm");
+    let inpEle=document.getElementById("remind_eleIntervalKm");
+    let inpTotal=document.getElementById("remind_totalIntervalKm");
+    let cellI=document.getElementById("cell_interval");
+    let cellOil=document.getElementById("cell_oilInterval");
+    let cellEle=document.getElementById("cell_eleInterval");
+    let cellTotal=document.getElementById("cell_totalInterval");
+    let inpA=document.getElementById("remind_inspectDate");
+    let inpB=document.getElementById("remind_insuranceDate");
+    let status=document.getElementById("remind_status");
+    let grid=document.getElementById("remindGrid");
+    if(!inpI) return;
+    if(!carNo || carNo==="__ADD__"){
+        inpI.value=""; if(inpOil)inpOil.value=""; if(inpEle)inpEle.value=""; if(inpTotal)inpTotal.value="";
+        inpA.value=""; inpB.value="";
+        if(grid)grid.classList.remove("phev");
+        if(cellI)cellI.style.display=""; if(cellOil)cellOil.style.display="none"; if(cellEle)cellEle.style.display="none"; if(cellTotal)cellTotal.style.display="none";
+        status.className="remind-status";
+        status.innerText="请先选择车辆";
+        repair_refreshItemOptions("");
+        return;
+    }
+    let st=remind_getOne(carNo);
+    let carType=remind_getType(carNo);
+    if(carType==="phev"){
+        if(grid)grid.classList.add("phev");
+        if(cellI)cellI.style.display="none";
+        if(cellOil)cellOil.style.display="";
+        if(cellEle)cellEle.style.display="";
+        if(cellTotal)cellTotal.style.display="";
+        if(inpOil)inpOil.value=st.oilIntervalKm;
+        if(inpEle)inpEle.value=st.eleIntervalKm;
+        if(inpTotal)inpTotal.value=st.totalIntervalKm;
+    }else{
+        if(grid)grid.classList.remove("phev");
+        if(cellI)cellI.style.display="";
+        if(cellOil)cellOil.style.display="none";
+        if(cellEle)cellEle.style.display="none";
+        if(cellTotal)cellTotal.style.display="none";
+        inpI.value=st.intervalKm;
+    }
+    inpA.value=st.inspectDate||"";
+    inpB.value=st.insuranceDate||"";
+    let msgs=remind_compute(carNo);
+    let expiredMsgs=msgs.filter(x=>x.level==="expired");
+    let warnMsgs=msgs.filter(x=>x.level==="warn");
+    let level = expiredMsgs.length ? "expired" : (warnMsgs.length ? "warn" : "ok");
+    let msgKind=x=>x.kind || (x.voice && x.voice.kind) || "maintain";
+    let expiredLabel=x=>{
+        let k=msgKind(x);
+        return k==="insurance" ? "保险已过期" : (k==="inspect" ? "审车已过期" : "保养已超设定里程");
+    };
+    let warnLabel=x=>{
+        let k=msgKind(x);
+        return k==="insurance" ? "保险即将到期" : (k==="inspect" ? "审车即将到期" : "即将到保养里程");
+    };
+    let statusText="状态正常";
+    if(expiredMsgs.length){
+        statusText = expiredMsgs.length>1 ? "多项过期" : expiredLabel(expiredMsgs[0]);
+    }else if(warnMsgs.length){
+        statusText = warnMsgs.length>1 ? "多项即将到期" : warnLabel(warnMsgs[0]);
+    }
+    status.className="remind-status st-"+level;
+    status.innerHTML="";
+    let badge=document.createElement("div");
+    badge.className="remind-status-badge st-"+level;
+    badge.innerText=statusText;
+    status.appendChild(badge);
+    remind_refreshDoneButtons(carNo);
+    repair_refreshItemOptions(carNo);
+}
+function remind_renderNotice(carNo){
+    let box=document.getElementById("remindNotice");
+    if(!box) return;
+    box.innerHTML="";
+    let msgs=remind_compute(carNo);
+    msgs.forEach(x=>{
+        let div=document.createElement("div");
+        div.className="remind-msg "+x.level;
+        let span=document.createElement("span");
+        span.className="txt";
+        span.innerText=x.text;
+        div.appendChild(span);
+        // 办结按钮紧跟对应年审/保险提醒条目，临期或超期才出现
+        if((x.kind==="inspect"||x.kind==="insurance")&&(x.level==="warn"||x.level==="expired")){
+            let b=document.createElement("button");
+            b.className="remind-done-btn";
+            b.innerText=x.kind==="inspect"?"已审车":"已购买";
+            b.onclick = x.kind==="inspect" ? remind_markInspected : remind_markInsured;
+            div.appendChild(b);
+        }
+        box.appendChild(div);
+    });
+}
+// 填写后自动保存（无按钮、无弹窗）；间隔填写无效时保留原已保存值
+function remind_autoSave(){
+    let carNo=carSelectDom.value;
+    if(!carNo || carNo==="__ADD__") return;
+    let o=remind_getSettings();
+    let st=remind_getOne(carNo);
+    let carType=remind_getType(carNo);
+    if(carType==="phev"){
+        let oil=Number(document.getElementById("remind_oilIntervalKm").value);
+        let ele=Number(document.getElementById("remind_eleIntervalKm").value);
+        let total=Number(document.getElementById("remind_totalIntervalKm").value);
+        if(oil && oil>0) st.oilIntervalKm=oil;
+        if(ele && ele>0) st.eleIntervalKm=ele;
+        if(total && total>0) st.totalIntervalKm=total;
+    }else{
+        let interval=Number(document.getElementById("remind_intervalKm").value);
+        if(interval && interval>0) st.intervalKm=interval;
+    }
+    st.inspectDate=document.getElementById("remind_inspectDate").value;
+    st.insuranceDate=document.getElementById("remind_insuranceDate").value;
+    o[carNo]=st;
+    remind_saveSettings(o);
+    remind_syncForm(carNo);
+    remind_renderNotice(carNo);
+}
+function remind_purgeCar(carNo){
+    let o=remind_getSettings();
+    if(o[carNo]){ delete o[carNo]; remind_saveSettings(o); }
+}
+// 办结按钮已直接渲染在对应提醒条目后，底部不再维护独立按钮
+function remind_refreshDoneButtons(carNo){}
+// 日期顺延一年，输出 YYYY-MM-DD
+function remind_addOneYear(dateStr){
+    let d=new Date(dateStr+"T00:00:00");
+    if(isNaN(d.getTime())) return "";
+    d.setFullYear(d.getFullYear()+1);
+    let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+}
+// 把对应年审/保险到期日顺延一年（无登记日期时按今天起算），返回新日期
+function remind_postpone(kind,carNo){
+    if(!carNo || carNo==="__ADD__") return "";
+    let st=remind_getOne(carNo);
+    let field=kind==="inspect"?"inspectDate":"insuranceDate";
+    let base=st[field]?new Date(st[field]+"T00:00:00"):new Date();
+    if(isNaN(base.getTime())) base=new Date();
+    base.setFullYear(base.getFullYear()+1);
+    let y=base.getFullYear(),m=String(base.getMonth()+1).padStart(2,"0"),day=String(base.getDate()).padStart(2,"0");
+    let next=`${y}-${m}-${day}`;
+    st[field]=next;
+    let o=remind_getSettings(); o[carNo]=st; remind_saveSettings(o);
+    return next;
+}
+// 办结登记弹窗：填写费用，确定后等同保存一条维保记录并顺延一年
+let _feeCtx=null;
+function openFeeDone(kind,carNo){
+    let st=remind_getOne(carNo);
+    let field=kind==="inspect"?"inspectDate":"insuranceDate";
+    let label=kind==="inspect"?"审车":"保险";
+    if(!st[field]){ alert(`请先填写${label}到期日`); return; }
+    let next=remind_addOneYear(st[field]);
+    if(!next){ alert("日期格式不正确"); return; }
+    _feeCtx={kind:kind,carNo:carNo,label:label,next:next};
+    document.getElementById("feeTitle").innerText = kind==="inspect"?"已审车登记":"已购买登记";
+    document.getElementById("feeMsg").innerHTML=`本次${label}办结后，到期日将顺延一年至 <b>${next}</b>，请填写本次${label}费用：`;
+    document.getElementById("feeInput").value="";
+    document.getElementById("feeMask").style.display="flex";
+    setTimeout(()=>document.getElementById("feeInput").focus(),100);
+}
+function feeCancel(){ document.getElementById("feeMask").style.display="none"; _feeCtx=null; }
+function feeConfirm(){
+    if(!_feeCtx) return;
+    let money=Number(document.getElementById("feeInput").value);
+    if(!money || money<=0){ alert("请填写有效的费用金额"); return; }
+    let ctx=_feeCtx;
+    // 存入一条维保记录，等同于手动在维修保养里保存记录
+    let list=base_getRepairs();
+    let rec={carNo:ctx.carNo,time:new Date().toLocaleString(),item:ctx.label,money:money,mileage:"",note:ctx.kind==="inspect"?"年审办结":"保险办结"};
+    list.unshift(rec);
+    base_saveRepairs(list);
+    // 到期日顺延一年，重算提醒
+    remind_postpone(ctx.kind,ctx.carNo);
+    feeCancel();
+    remind_syncForm(ctx.carNo); remind_renderNotice(ctx.carNo); remind_checkSelectedAlert();
+    refreshStat();
+    alert(`已登记${ctx.label}完成（${money.toFixed(2)} 元），下次提醒为 ${ctx.next}`);
+}
+// 已审车：打开办结登记弹窗
+function remind_markInspected(){
+    let carNo=carSelectDom.value;
+    if(!carNo||carNo==="__ADD__"){ alert("请先选择车辆"); return; }
+    openFeeDone("inspect",carNo);
+}
+// 已购买：打开办结登记弹窗
+function remind_markInsured(){
+    let carNo=carSelectDom.value;
+    if(!carNo||carNo==="__ADD__"){ alert("请先选择车辆"); return; }
+    openFeeDone("insurance",carNo);
+}
+// 汇总待提醒事项（临期 warn / 已过期 expired）；onlyCar 只统计该车，typeFilter 只统计该车型
+function remind_collectWarn(onlyCar, typeFilter){
+    let warns=[];
+    base_getCarList().forEach(car=>{
+        if(onlyCar && car.name!==onlyCar) return;
+        if(typeFilter && car.type!==typeFilter) return;
+        remind_compute(car.name).forEach(x=>{
+            if(x.level==="warn" || x.level==="expired") warns.push({carNo:car.name,carType:car.type,level:x.level,text:x.text,voice:x.voice});
+        });
+    });
+    return warns;
+}
+// 弹出到期提醒；传入 onlyCar 时只显示该车（选车时触发），否则汇总全部车辆
+let _alertTimer=null;
+// ===== 到期提醒语音播报（TTS）：安卓走系统原生 TextToSpeech，网页兜底 speechSynthesis =====
+let _androidTts=null;
+let _androidTtsReady=false;
+let _pendingText=null;
+let _ttsStatus="未初始化";
+let _ttsRetried=false;
+// 初始化安卓系统原生 TextToSpeech（Native.js）
+function _initAndroidTts(){
+    try{
+        if(!window.plus || !plus.android){ _ttsStatus="无Native.js通道"; return false; }
+        if(_androidTts) return true;
+        let main=plus.android.runtimeMainActivity();
+        let listener=plus.android.implements("android.speech.tts.TextToSpeech$OnInitListener",{
+            onInit:function(status){
+                _ttsStatus="onInit:"+status;
+                if(status===0){
+                    try{
+                        let Locale=plus.android.importClass("java.util.Locale");
+                        plus.android.invoke(_androidTts,"setLanguage",Locale.CHINA);
+                    }catch(e){}
+                    _androidTtsReady=true;
+                    if(_pendingText){ let t=_pendingText; _pendingText=null; _speakAndroid(t); }
+                }else if(!_ttsRetried){
+                    _ttsRetried=true; _androidTts=null; _androidTtsReady=false;
+                    setTimeout(_initAndroidTts,300);
+                }
+            }
+        });
+        _androidTts=plus.android.newObject("android.speech.tts.TextToSpeech",main,listener);
+        if(!_androidTts){ _ttsStatus="TTS创建失败"; return false; }
+        return true;
+    }catch(e){ _ttsStatus="异常:"+(e&&e.message?e.message:e); _androidTts=null; return false; }
+}
+// 安卓原生朗读；未就绪先暂存，就绪后播报
+function _speakAndroid(text){
+    try{
+        if(!_initAndroidTts() || !_androidTts) return false;
+        if(!_androidTtsReady){ _pendingText=text; return true; }
+        _pendingText=null;
+        plus.android.invoke(_androidTts,"stop");
+        plus.android.invoke(_androidTts,"speak",text,0,null,"remind_tts");
+        return true;
+    }catch(e){ _ttsStatus="朗读异常:"+(e&&e.message?e.message:e); return false; }
+}
+// 挑选网页端中文音色
+function _pickZhVoice(){
+    try{
+        let vs=window.speechSynthesis.getVoices();
+        if(!vs || !vs.length) return null;
+        return vs.find(v=>/zh[-_]CN|中文|Chinese/i.test((v.lang||"")+(v.name||""))) || vs.find(v=>/^zh/i.test(v.lang||"")) || null;
+    }catch(e){ return null; }
+}
+// 网页 / EXE 兜底语音
+function _speakWeb(text){
+    try{
+        if(!("speechSynthesis" in window)){ _ttsStatus="网页无语音合成"; return; }
+        window.speechSynthesis.cancel();
+        let u=new SpeechSynthesisUtterance(text);
+        u.lang="zh-CN"; u.rate=0.95;
+        let v=_pickZhVoice(); if(v) u.voice=v;
+        window.speechSynthesis.speak(u);
+    }catch(e){ _ttsStatus="网页语音异常:"+(e&&e.message?e.message:e); }
+}
+function ttsSpeak(text){
+    if(!text || !text.trim()) return;
+    // 先暂存最新话术：安卓引擎尚未就绪/通道未打开时，就绪后由补发逻辑朗读
+    _pendingText=text;
+    let spoken=false;
+    try{ spoken=_speakAndroid(text); }catch(e){ spoken=false; }
+    if(!spoken) _speakWeb(text);
+}
+// plusready 后提前初始化安卓 TTS，并轮询补发首次打开时暂存的话术
+document.addEventListener("plusready",function(){
+    _initAndroidTts();
+    let n=0;
+    let iv=setInterval(function(){
+        n++;
+        if(_androidTtsReady && _pendingText){ let t=_pendingText; _pendingText=null; _speakAndroid(t); }
+        if(n>10) clearInterval(iv);
+    },400);
+});
+function remind_voiceText(w){
+    let v=w.voice||{};
+    let carPrefix=w.carNo ? `车辆 ${w.carNo}，` : "";
+    let body="";
+    if(v.kind==="insurance"){
+        body = w.level==="expired" ? "您的车辆保险已经过期，请尽快办理" : "您的保险即将到期，请及时续保";
+    }else if(v.kind==="inspect"){
+        body = w.level==="expired" ? "您的车辆年审已经过期，请尽快办理" : "您的车辆年审即将到期，请及时办理审车";
+    }else if(v.type==="phev"){
+        let oil=v.oilRemain<0 ? `油里程已超出保养设定里程 ${Math.abs(v.oilRemain).toFixed(1)} 公里` : `油里程已行驶 ${v.oilDriven.toFixed(1)} 公里，还剩 ${Math.max(0,v.oilRemain).toFixed(1)} 公里`;
+        let ele=v.eleRemain<0 ? `电里程已超出保养设定里程 ${Math.abs(v.eleRemain).toFixed(1)} 公里` : `电里程已行驶 ${v.eleDriven.toFixed(1)} 公里，还剩 ${Math.max(0,v.eleRemain).toFixed(1)} 公里`;
+        let total=v.totalRemain<0 ? `总里程已超出保养设定里程 ${Math.abs(v.totalRemain).toFixed(1)} 公里` : `总里程已行驶 ${v.totalDriven.toFixed(1)} 公里，还剩 ${Math.max(0,v.totalRemain).toFixed(1)} 公里`;
+        body=`根据设定的里程间隔提醒，${oil}，${ele}，${total}，请根据仪表里程及时保养`;
+    }else{
+        let remainWord=v.remain<0 ? `已超出保养设定里程 ${Math.abs(v.remain).toFixed(1)} 公里` : `还剩 ${Math.max(0,v.remain).toFixed(1)} 公里`;
+        body=`根据设定的里程间隔提醒，车辆保养间隔 ${v.interval} 公里，您已行驶 ${v.driven.toFixed(1)} 公里，${remainWord}，请根据仪表里程及时保养`;
+    }
+    return carPrefix+body;
+}
+function remind_speak(warns){
+    let texts=(warns||[]).map(remind_voiceText).filter(Boolean);
+    if(!texts.length) return;
+    ttsSpeak(texts.join("。"));
+    // 诊断：安卓环境下若语音未就绪，弹一条状态提示，便于排查
+    if(window.plus && plus.nativeUI){
+        setTimeout(function(){ if(!_androidTtsReady) plus.nativeUI.toast("语音状态："+_ttsStatus); },800);
+    }
+}
+function remind_showAlert(onlyCar, typeFilter){
+    let mask=document.getElementById("remindAlertMask");
+    let body=document.getElementById("remindAlertBody");
+    if(!mask || !body) return;
+    let warns=remind_collectWarn(onlyCar, typeFilter);
+    body.innerHTML="";
+    if(warns.length===0){ mask.style.display="none"; return; }
+    warns.forEach(w=>{
+        let div=document.createElement("div");
+        div.className="remind-alert-item "+w.level;
+        let car=document.createElement("div");
+        car.className="ra-car";
+        car.innerText=w.carNo;
+        let txt=document.createElement("div");
+        txt.innerText=w.text;
+        let row=document.createElement("div");
+        row.className="ra-row";
+        let btn=document.createElement("button");
+        btn.className="ra-go-btn";
+        btn.innerText="去处理";
+        btn.onclick=function(){ remind_goHandle(w.carNo); };
+        let spacer=document.createElement("div");
+        row.appendChild(spacer);
+        row.appendChild(btn);
+        div.appendChild(car);
+        div.appendChild(txt);
+        div.appendChild(row);
+        body.appendChild(div);
+    });
+    mask.style.display="flex";
+    remind_speak(warns);
+}
+// 选中车辆后：该车仍有待办提醒时再次弹窗
+function remind_checkSelectedAlert(){
+    let carNo=carSelectDom.value;
+    if(!carNo || carNo==="__ADD__") return;
+    if(remind_collectWarn(carNo).length>0) remind_showAlert(carNo);
+}
+// 按界面范围检查：维修保养看全部车辆；燃油/电车/插混只看本类别车辆
+function remind_checkScope(scope){
+    if(scope==="repair"){
+        if(remind_collectWarn(null,null).length>0) remind_showAlert();
+    }else{
+        if(remind_collectWarn(null,scope).length>0) remind_showAlert(null,scope);
+    }
+}
+// 点击「去处理」：统一跳转到维修保养界面并选中该车
+function remind_goHandle(carNo){
+    remind_closeAlert();
+    repair_lastSelectCar=carNo;
+    switchToRepair();
+}
+function remind_closeAlert(){
+    if(_alertTimer){ clearTimeout(_alertTimer); _alertTimer=null; }
+    document.getElementById("remindAlertMask").style.display="none";
+}
+/* ========== 提醒模块结束 ========== */
+
+/* ===== 记录按月/按年查询筛选（只筛选展示与当前汇总，不改动本地数据） ===== */
+function _parseRecordDate(time){
+    if(!time) return null;
+    const m=String(time).match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+    if(!m) return null;
+    return {year:Number(m[1]), month:Number(m[2])};
+}
+function _recordMatchFilter(time){
+    const modeEl=document.getElementById('filterMode');
+    const mode=modeEl?modeEl.value:"all";
+    if(mode==="all") return true;
+    const dt=_parseRecordDate(time);
+    if(!dt) return false;
+    const yearEl=document.getElementById('filterYear');
+    const year=yearEl?Number(yearEl.value):NaN;
+    if(mode==="year") return isFinite(year) ? dt.year===year : true;
+    const monthEl=document.getElementById('filterMonth');
+    const month=monthEl?Number(monthEl.value):NaN;
+    if(!isFinite(year)) return true;
+    return dt.year===year && (!isFinite(month) || dt.month===month);
+}
+function _syncFilterDisabled(){
+    const modeEl=document.getElementById('filterMode');
+    const monthEl=document.getElementById('filterMonth');
+    const yearEl=document.getElementById('filterYear');
+    const mode=modeEl?modeEl.value:"all";
+    if(monthEl) monthEl.disabled = (mode!=="month");
+    if(yearEl) yearEl.disabled = (mode==="all");
+}
+function onFilterModeChange(){
+    _syncFilterDisabled();
+    applyRecordFilter();
+}
+function applyRecordFilter(){
+    _syncFilterDisabled();
+    refreshStat();
+}
+function _fillFilterYears(){
+    const yearEl=document.getElementById('filterYear');
+    if(!yearEl) return;
+    const now=new Date().getFullYear();
+    const years=new Set();
+    for(let y=now-5;y<=now+1;y++) years.add(y);
+    base_getRecords().forEach(r=>{ const d=_parseRecordDate(r.time); if(d) years.add(d.year); });
+    base_getRepairs().forEach(r=>{ const d=_parseRecordDate(r.time); if(d) years.add(d.year); });
+    const arr=Array.from(years).sort((a,b)=>b-a);
+    const oldValue=yearEl.value;
+    yearEl.innerHTML="";
+    arr.forEach(y=>{
+        const opt=document.createElement('option');
+        opt.value=String(y);
+        opt.innerText=`${y}年`;
+        yearEl.appendChild(opt);
+    });
+    if(arr.map(String).includes(oldValue)) yearEl.value=oldValue;
+    else yearEl.value=String(now);
+}
+function initRecordFilter(){
+    const modeEl=document.getElementById('filterMode');
+    const monthEl=document.getElementById('filterMonth');
+    const yearEl=document.getElementById('filterYear');
+    const now=new Date();
+    if(modeEl) modeEl.value="all";
+    if(monthEl) monthEl.value=String(now.getMonth()+1);
+    _fillFilterYears();
+    if(yearEl) yearEl.value=String(now.getFullYear());
+    _syncFilterDisabled();
+}
+
+function refreshStat(){
+    if(currentActiveMode==="fuel") fuel_renderTableAndStat();
+    else if(currentActiveMode==="ev") ev_renderTableAndStat();
+    else if(currentActiveMode==="phev") phev_renderTableAndStat();
+    else if(currentActiveMode==="repair") repair_renderTableAndStat();
+}
+
+function fuel_calc(){
+    saveBtn.classList.remove('flash-active');
+    let money = Number(document.getElementById('fuel_money').value);
+    let price = Number(document.getElementById('fuel_price').value);
+    let km = Number(document.getElementById('fuel_km').value);
+    if(!money || !price || !km){
+        document.getElementById('fuel_unitVal').value="--";
+        document.getElementById('fuel_costPerKm').innerText="--";
+        document.getElementById('fuel_perKm').innerText="--";
+        document.getElementById('fuel_per100km').innerText="--";
+        return null;
+    }
+    let total = money / price;
+    let perKm = total / km;
+    let per100km = perKm * 100;
+    let costPerKm = money / km;
+    document.getElementById('fuel_unitVal').value = total.toFixed(2);
+    document.getElementById('fuel_costPerKm').innerText = costPerKm.toFixed(2);
+    document.getElementById('fuel_perKm').innerText = perKm.toFixed(4);
+    document.getElementById('fuel_per100km').innerText = per100km.toFixed(2);
+    saveBtn.classList.add('flash-active');
+    return {total,costPerKm,perKm,per100km,money,price,km};
+}
+function fuel_clearInput(){
+    document.getElementById('fuel_money').value="";
+    document.getElementById('fuel_price').value="";
+    document.getElementById('fuel_km').value="";
+    document.getElementById('fuel_unitVal').value="--";
+    document.getElementById('fuel_costPerKm').innerText="--";
+    document.getElementById('fuel_perKm').innerText="--";
+    document.getElementById('fuel_per100km').innerText="--";
+}
+function fuel_buildRow(listItem,listIndex){
+    let d=listItem.data;
+    let t=_fmtTime(listItem.time).split(' ');
+    let datePart=t[0]||"";
+    let timePart=t[1]||"";
+    return `<tr>
+        <td><div class="badge-car fuel">${listItem.carNo}</div></td>
+        <td>${datePart}<br>${timePart}</td>
+        <td>${(d.money||0).toFixed(2)}</td>
+        <td>${(d.price||0).toFixed(2)}</td>
+        <td>${(d.km||0).toFixed(1)}</td>
+        <td>${(d.total||0).toFixed(2)}</td>
+        <td>${(d.costPerKm||0).toFixed(2)}</td>
+        <td>${(d.perKm||0).toFixed(4)}</td>
+        <td>${(d.per100km||0).toFixed(2)}</td>
+        <td><button class="del-btn" onclick="del(${listIndex})">删除</button></td>
+    </tr>`;
+}
+function fuel_fillSelect(){
+    carSelectDom.innerHTML="";
+    let addOpt=document.createElement('option');
+    addOpt.value="__ADD__";
+    addOpt.innerText="+ 新增车辆";
+    carSelectDom.appendChild(addOpt);
+    let cars=base_getCarList();
+    let filterCars = cars.filter(item=>item.type === "fuel");
+    filterCars.forEach(car=>{
+        let opt=document.createElement('option');
+        opt.value=car.name;
+        opt.innerText=car.name;
+        carSelectDom.appendChild(opt);
+    });
+    if(filterCars.some(x=>x.name === fuel_lastSelectCar)){
+        carSelectDom.value = fuel_lastSelectCar;
+    }else{
+        if(filterCars.length>0){
+            carSelectDom.value = filterCars[0].name;
+            fuel_lastSelectCar = filterCars[0].name;
+        }else{
+            carSelectDom.value = "__ADD__";
+            fuel_lastSelectCar = "";
+        }
+    }
+}
+function fuel_renderTableAndStat(){
+    let list=base_getRecords();
+    let selectedCar=carSelectDom.value;
+    let fuelTbody=document.getElementById('fuelTableBody');
+    fuelTbody.innerHTML="";
+    repair_renderTable();
+    if(selectedCar==="__ADD__"){
+        document.getElementById("totalBarText").innerHTML = "汇总统计｜​请选择车辆";
+        return;
+    }
+    let filterList=list.filter(i=>i.carNo===selectedCar && i.mode === "fuel" && _recordMatchFilter(i.time));
+    let sumKm=0,sumOil=0,sumOilMoney=0;
+    filterList.forEach((v)=>{
+        let d = v.data;
+        sumKm += Number(d.km);
+        sumOil += Number(d.total);
+        sumOilMoney += Number(d.money);
+        fuelTbody.innerHTML += fuel_buildRow(v,list.indexOf(v));
+    });
+    let avgVal=sumKm>0?(sumOil/sumKm*100).toFixed(2):"0";
+    let avgPerKmVal=sumKm>0?(sumOil/sumKm).toFixed(4):"0";
+    document.getElementById("totalBarText").innerHTML = `汇总统计：⁠总里程：⁠${sumKm.toFixed(1)} km｜​总加油量：⁠${sumOil.toFixed(2)} L<br>加油总金额：⁠${sumOilMoney.toFixed(2)}元｜​平均每公里：⁠${(sumOilMoney/sumKm||0).toFixed(2)}元｜​平均油耗：⁠${avgVal} L/100km｜​平均升/公里：⁠${avgPerKmVal} L/km` + repair_summaryHtml(selectedCar, sumOilMoney);
+}
+function fuel_doAddCar(newCar){
+    let cars=base_getCarList();
+    const exist = cars.find(x=>x.name===newCar && x.type==="fuel");
+    if(exist){
+        alert("燃油车类型下此车辆已经存在");
+        fuel_lastSelectCar = newCar;
+        fuel_fillSelect();
+        fuel_renderTableAndStat();
+        return;
+    }
+    cars.push({name:newCar, type:"fuel"});
+    base_saveCarList(cars);
+    fuel_lastSelectCar = newCar;
+    fuel_fillSelect();
+    fuel_renderTableAndStat();
+}
+function fuel_saveRecord(){
+    let carNo=carSelectDom.value;
+    if(carNo==="__ADD__"){alert("请先下拉选择车辆，+新增车辆用来添加新车");return;}
+    let res = fuel_calc();
+    if(!res){alert("请填写燃油车对应数据");return;}
+    let item={carNo:carNo,mode:"fuel",time:new Date().toLocaleString(),data:res};
+    let list=base_getRecords();
+    list.unshift(item);
+    base_saveRecords(list);
+    fuel_lastSelectCar = carNo;
+    fuel_clearInput();
+    fuel_renderTableAndStat();
+    saveBtn.classList.remove('flash-active');
+}
+function fuel_clearCarRecords(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定清空【${sel}】燃油车所有记录（含维保记录）？不可恢复！`))return;
+    let list=base_getRecords().filter(i=>!(i.carNo===sel && i.mode==="fuel"));
+    base_saveRecords(list);
+    repair_clearCar(sel);
+    fuel_renderTableAndStat();
+}
+function fuel_deleteCar(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定删除燃油车【${sel}】以及全部记录（含维保记录）？`))return;
+    let cars=base_getCarList().filter(c=>!(c.name===sel && c.type==="fuel"));
+    base_saveCarList(cars);
+    let rec=base_getRecords().filter(r=>!(r.carNo===sel && r.mode==="fuel"));
+    base_saveRecords(rec);
+    repair_purgeCarRepairs(sel);
+    remind_purgeCar(sel);
+    fuel_lastSelectCar = "";
+    fuel_fillSelect();
+    fuel_renderTableAndStat();
+}
+function ev_calc(){
+    saveBtn.classList.remove('flash-active');
+    let money = Number(document.getElementById('ev_money').value);
+    let price = Number(document.getElementById('ev_price').value);
+    let km = Number(document.getElementById('ev_km').value);
+    if(!money || !price || !km){
+        document.getElementById('ev_unitVal').value="--";
+        document.getElementById('ev_costPerKm').innerText="--";
+        document.getElementById('ev_perKm').innerText="--";
+        document.getElementById('ev_per100km').innerText="--";
+        return null;
+    }
+    let total = money / price;
+    let perKm = total / km;
+    let per100km = perKm * 100;
+    let costPerKm = money / km;
+    document.getElementById('ev_unitVal').value = total.toFixed(2);
+    document.getElementById('ev_costPerKm').innerText = costPerKm.toFixed(2);
+    document.getElementById('ev_perKm').innerText = perKm.toFixed(4);
+    document.getElementById('ev_per100km').innerText = per100km.toFixed(2);
+    saveBtn.classList.add('flash-active');
+    return {total,costPerKm,perKm,per100km,money,price,km};
+}
+function ev_clearInput(){
+    document.getElementById('ev_money').value="";
+    document.getElementById('ev_price').value="";
+    document.getElementById('ev_km').value="";
+    document.getElementById('ev_unitVal').value="--";
+    document.getElementById('ev_costPerKm').innerText="--";
+    document.getElementById('ev_perKm').innerText="--";
+    document.getElementById('ev_per100km').innerText="--";
+}
+function ev_buildRow(listItem,listIndex){
+    let d=listItem.data;
+    let t=_fmtTime(listItem.time).split(' ');
+    let datePart=t[0]||"";
+    let timePart=t[1]||"";
+    return `<tr>
+        <td><div class="badge-car newenergy">${listItem.carNo}</div></td>
+        <td>${datePart}<br>${timePart}</td>
+        <td>${(d.money||0).toFixed(2)}</td>
+        <td>${(d.price||0).toFixed(2)}</td>
+        <td>${(d.km||0).toFixed(1)}</td>
+        <td>${(d.total||0).toFixed(2)}</td>
+        <td>${(d.costPerKm||0).toFixed(2)}</td>
+        <td>${(d.perKm||0).toFixed(4)}</td>
+        <td>${(d.per100km||0).toFixed(2)}</td>
+        <td><button class="del-btn" onclick="del(${listIndex})">删除</button></td>
+    </tr>`;
+}
+function ev_fillSelect(){
+    carSelectDom.innerHTML="";
+    let addOpt=document.createElement('option');
+    addOpt.value="__ADD__";
+    addOpt.innerText="+ 新增车辆";
+    carSelectDom.appendChild(addOpt);
+    let cars=base_getCarList();
+    let filterCars = cars.filter(item=>item.type === "ev");
+    filterCars.forEach(car=>{
+        let opt=document.createElement('option');
+        opt.value=car.name;
+        opt.innerText=car.name;
+        carSelectDom.appendChild(opt);
+    });
+    if(filterCars.some(x=>x.name === ev_lastSelectCar)){
+        carSelectDom.value = ev_lastSelectCar;
+    }else{
+        if(filterCars.length>0){
+            carSelectDom.value = filterCars[0].name;
+            ev_lastSelectCar = filterCars[0].name;
+        }else{
+            carSelectDom.value = "__ADD__";
+            ev_lastSelectCar = "";
+        }
+    }
+}
+function ev_renderTableAndStat(){
+    let list=base_getRecords();
+    let selectedCar=carSelectDom.value;
+    let evTbody=document.getElementById('evTableBody');
+    evTbody.innerHTML="";
+    repair_renderTable();
+    if(selectedCar==="__ADD__"){
+        document.getElementById("totalBarText").innerHTML = "汇总统计｜​请选择车辆";
+        return;
+    }
+    let filterList=list.filter(i=>i.carNo===selectedCar && i.mode === "ev" && _recordMatchFilter(i.time));
+    let sumKm=0,sumEle=0,sumEleMoney=0;
+    filterList.forEach((v)=>{
+        let d = v.data;
+        sumKm += Number(d.km);
+        sumEle += Number(d.total);
+        sumEleMoney += Number(d.money);
+        evTbody.innerHTML += ev_buildRow(v,list.indexOf(v));
+    });
+    let avgVal=sumKm>0?(sumEle/sumKm*100).toFixed(2):"0";
+    let avgPerKmVal=sumKm>0?(sumEle/sumKm).toFixed(4):"0";
+    document.getElementById("totalBarText").innerHTML = `汇总统计：⁠总里程：⁠${sumKm.toFixed(1)} km｜​总充电量：⁠${sumEle.toFixed(2)} 度<br>充电总金额：⁠${sumEleMoney.toFixed(2)}元｜​平均每公里：⁠${(sumEleMoney/sumKm||0).toFixed(2)}元｜​平均电耗：⁠${avgVal} 度/100km｜​平均度/公里：⁠${avgPerKmVal} 度/km` + repair_summaryHtml(selectedCar, sumEleMoney);
+}
+function ev_doAddCar(newCar){
+    let cars=base_getCarList();
+    const exist = cars.find(x=>x.name===newCar && x.type==="ev");
+    if(exist){
+        alert("电车类型下此车辆已经存在");
+        ev_lastSelectCar = newCar;
+        ev_fillSelect();
+        ev_renderTableAndStat();
+        return;
+    }
+    cars.push({name:newCar, type:"ev"});
+    base_saveCarList(cars);
+    ev_lastSelectCar = newCar;
+    ev_fillSelect();
+    ev_renderTableAndStat();
+}
+function ev_saveRecord(){
+    let carNo=carSelectDom.value;
+    if(carNo==="__ADD__"){alert("请先下拉选择车辆，+新增车辆用来添加新车");return;}
+    let res = ev_calc();
+    if(!res){alert("请填写电车对应数据");return;}
+    let item={carNo:carNo,mode:"ev",time:new Date().toLocaleString(),data:res};
+    let list=base_getRecords();
+    list.unshift(item);
+    base_saveRecords(list);
+    ev_lastSelectCar = carNo;
+    ev_clearInput();
+    ev_renderTableAndStat();
+    saveBtn.classList.remove('flash-active');
+}
+function ev_clearCarRecords(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定清空【${sel}】电车所有记录（含维保记录）？不可恢复！`))return;
+    let list=base_getRecords().filter(i=>!(i.carNo===sel && i.mode==="ev"));
+    base_saveRecords(list);
+    repair_clearCar(sel);
+    ev_renderTableAndStat();
+}
+function ev_deleteCar(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定删除电车【${sel}】以及全部记录（含维保记录）？`))return;
+    let cars=base_getCarList().filter(c=>!(c.name===sel && c.type==="ev"));
+    base_saveCarList(cars);
+    let rec=base_getRecords().filter(r=>!(r.carNo===sel && r.mode==="ev"));
+    base_saveRecords(rec);
+    repair_purgeCarRepairs(sel);
+    remind_purgeCar(sel);
+    ev_lastSelectCar = "";
+    ev_fillSelect();
+    ev_renderTableAndStat();
+}
+function phev_calc(){
+    saveBtn.classList.remove('flash-active');
+    let oilMoney=Number(document.getElementById('phev_oilMoney').value);
+    let oilPrice=Number(document.getElementById('phev_oilPrice').value);
+    let eleMoney=Number(document.getElementById('phev_eleMoney').value);
+    let elePrice=Number(document.getElementById('phev_elePrice').value);
+    let oilKm = Number(document.getElementById('phev_oilKm').value);
+    let eleKm = Number(document.getElementById('phev_eleKm').value);
+    let totalKmVal = oilKm + eleKm;
+    let oilVol = (oilMoney && oilPrice) ? oilMoney / oilPrice : 0;
+    let eleVol = (eleMoney && elePrice) ? eleMoney / elePrice : 0;
+    let totalCostVal = oilMoney + eleMoney;
+    document.getElementById('phev_totalKm').value = totalKmVal ? totalKmVal.toFixed(1) : "--";
+    document.getElementById('phev_totalCost').value = totalCostVal ? totalCostVal.toFixed(2) : "--";
+    document.getElementById('phev_oilVol').value = oilVol ? oilVol.toFixed(2) : "--";
+    document.getElementById('phev_eleVol').value = eleVol ? eleVol.toFixed(2) : "--";
+    if((!oilVol && !eleVol) || (!oilKm && !eleKm)){
+        document.getElementById('phev_oilCostPerKm').innerText="--";
+        document.getElementById('phev_eleCostPerKm').innerText="--";
+        document.getElementById('phev_oilPerKm').innerText="--";
+        document.getElementById('phev_elePerKm').innerText="--";
+        document.getElementById('phev_oil100').innerText="--";
+        document.getElementById('phev_ele100').innerText="--";
+        return null;
+    }
+    let oilCostPerKm = oilKm ? oilMoney / oilKm : 0;
+    let eleCostPerKm = eleKm ? eleMoney / eleKm : 0;
+    let oilPerKm = oilKm ? oilVol / oilKm : 0;
+    let elePerKm = eleKm ? eleVol / eleKm : 0;
+    let oil100 = oilPerKm * 100;
+    let ele100 = elePerKm * 100;
+    document.getElementById('phev_oilCostPerKm').innerText = oilCostPerKm.toFixed(2);
+    document.getElementById('phev_eleCostPerKm').innerText = eleCostPerKm.toFixed(2);
+    document.getElementById('phev_oilPerKm').innerText = oilPerKm.toFixed(4);
+    document.getElementById('phev_elePerKm').innerText = elePerKm.toFixed(4);
+    document.getElementById('phev_oil100').innerText = oil100.toFixed(2);
+    document.getElementById('phev_ele100').innerText = ele100.toFixed(2);
+    saveBtn.classList.add('flash-active');
+    return {oilMoney,oilPrice,oilVol,eleMoney,elePrice,eleVol,oilKm,eleKm,totalKmVal,totalCostVal,oilCostPerKm,eleCostPerKm,oilPerKm,elePerKm,oil100,ele100};
+}
+function phev_clearInput(){
+    document.getElementById('phev_oilMoney').value="";
+    document.getElementById('phev_oilPrice').value="";
+    document.getElementById('phev_oilKm').value="";
+    document.getElementById('phev_eleMoney').value="";
+    document.getElementById('phev_elePrice').value="";
+    document.getElementById('phev_eleKm').value="";
+    document.getElementById('phev_totalKm').value="--";
+    document.getElementById('phev_totalCost').value="--";
+    document.getElementById('phev_oilVol').value="--";
+    document.getElementById('phev_eleVol').value="--";
+    document.getElementById('phev_oilCostPerKm').innerText="--";
+    document.getElementById('phev_eleCostPerKm').innerText="--";
+    document.getElementById('phev_oilPerKm').innerText="--";
+    document.getElementById('phev_elePerKm').innerText="--";
+    document.getElementById('phev_oil100').innerText="--";
+    document.getElementById('phev_ele100').innerText="--";
+}
+function phev_buildRow(listItem,listIndex){
+    let d=listItem.data;
+    let t=_fmtTime(listItem.time).split(' ');
+    let datePart=t[0]||"";
+    let timePart=t[1]||"";
+    return `<tr>
+        <td><div class="badge-car newenergy">${listItem.carNo}</div></td>
+        <td>${datePart}<br>${timePart}</td>
+        <td>${(d.totalCostVal||0).toFixed(2)}</td>
+        <td>${(d.totalKmVal||0).toFixed(1)}</td>
+        <td>${(d.oilMoney||0).toFixed(2)}</td>
+        <td>${(d.oilPrice||0).toFixed(2)}</td>
+        <td>${(d.oilKm||0).toFixed(1)}</td>
+        <td>${(d.oilVol||0).toFixed(2)}</td>
+        <td>${(d.eleMoney||0).toFixed(2)}</td>
+        <td>${(d.elePrice||0).toFixed(2)}</td>
+        <td>${(d.eleKm||0).toFixed(1)}</td>
+        <td>${(d.eleVol||0).toFixed(2)}</td>
+        <td>${(d.oilCostPerKm||0).toFixed(2)}</td>
+        <td>${(d.eleCostPerKm||0).toFixed(2)}</td>
+        <td>${(d.oilPerKm||0).toFixed(4)}</td>
+        <td>${(d.elePerKm||0).toFixed(4)}</td>
+        <td>${(d.oil100||0).toFixed(2)}</td>
+        <td>${(d.ele100||0).toFixed(2)}</td>
+        <td><button class="del-btn" onclick="del(${listIndex})">删除</button></td>
+    </tr>`;
+}
+function phev_fillSelect(){
+    carSelectDom.innerHTML="";
+    let addOpt=document.createElement('option');
+    addOpt.value="__ADD__";
+    addOpt.innerText="+ 新增车辆";
+    carSelectDom.appendChild(addOpt);
+    let cars=base_getCarList();
+    let filterCars = cars.filter(item=>item.type === "phev");
+    filterCars.forEach(car=>{
+        let opt=document.createElement('option');
+        opt.value=car.name;
+        opt.innerText=car.name;
+        carSelectDom.appendChild(opt);
+    });
+    if(filterCars.some(x=>x.name === phev_lastSelectCar)){
+        carSelectDom.value = phev_lastSelectCar;
+    }else{
+        if(filterCars.length>0){
+            carSelectDom.value = filterCars[0].name;
+            phev_lastSelectCar = filterCars[0].name;
+        }else{
+            carSelectDom.value = "__ADD__";
+            phev_lastSelectCar = "";
+        }
+    }
+}
+function phev_renderTableAndStat(){
+    let list=base_getRecords();
+    let selectedCar=carSelectDom.value;
+    let phevTbody=document.getElementById('phevTableBody');
+    phevTbody.innerHTML="";
+    repair_renderTable();
+    if(selectedCar==="__ADD__"){
+        document.getElementById("totalBarText").innerHTML = "汇总统计｜​请选择车辆";
+        return;
+    }
+    let filterList=list.filter(i=>i.carNo===selectedCar && i.mode === "phev" && _recordMatchFilter(i.time));
+    let sumOilKm=0,sumEleKm=0,sumOil=0,sumEle=0,sumOilMoney=0,sumEleMoney=0;
+    filterList.forEach((v)=>{
+        let d = v.data;
+        sumOilKm += Number(d.oilKm);
+        sumEleKm += Number(d.eleKm);
+        sumOil += Number(d.oilVol);
+        sumEle += Number(d.eleVol);
+        sumOilMoney += Number(d.oilMoney);
+        sumEleMoney += Number(d.eleMoney);
+        phevTbody.innerHTML += phev_buildRow(v,list.indexOf(v));
+    });
+    let avgOil100 = sumOilKm>0 ? (sumOil/sumOilKm*100).toFixed(2):0;
+    let avgEle100 = sumEleKm>0 ? (sumEle/sumEleKm*100).toFixed(2):0;
+    let avgOilCostPerKm=sumOilKm>0?(sumOilMoney/sumOilKm).toFixed(2):"0";
+    let avgEleCostPerKm=sumEleKm>0?(sumEleMoney/sumEleKm).toFixed(2):"0";
+    let avgOilPerKm=sumOilKm>0?(sumOil/sumOilKm).toFixed(4):"0";
+    let avgElePerKm=sumEleKm>0?(sumEle/sumEleKm).toFixed(4):"0";
+    let energyMoney=sumOilMoney+sumEleMoney;
+    document.getElementById("totalBarText").innerHTML = `汇总统计：⁠油里程：⁠${sumOilKm.toFixed(1)} km｜​电里程：⁠${sumEleKm.toFixed(1)} km｜​油电总行驶里程：⁠${(sumOilKm+sumEleKm).toFixed(1)} km｜​总油量：⁠${sumOil.toFixed(2)}L｜​总电量：⁠${sumEle.toFixed(2)}度<br>总油费：⁠${sumOilMoney.toFixed(2)}元｜​总电费：⁠${sumEleMoney.toFixed(2)}元｜​油电总金额：⁠${energyMoney.toFixed(2)}元｜​元/公里(油)：⁠${avgOilCostPerKm}｜​元/公里(电)：⁠${avgEleCostPerKm}｜​升/公里：⁠${avgOilPerKm}｜​度/公里：⁠${avgElePerKm}｜​平均百公里油耗：⁠${avgOil100}L｜​平均百公里电耗：⁠${avgEle100}度` + repair_summaryHtml(selectedCar, energyMoney);
+}
+function phev_doAddCar(newCar){
+    let cars=base_getCarList();
+    const exist = cars.find(x=>x.name===newCar && x.type==="phev");
+    if(exist){
+        alert("插混类型下此车辆已经存在");
+        phev_lastSelectCar = newCar;
+        phev_fillSelect();
+        phev_renderTableAndStat();
+        return;
+    }
+    cars.push({name:newCar, type:"phev"});
+    base_saveCarList(cars);
+    phev_lastSelectCar = newCar;
+    phev_fillSelect();
+    phev_renderTableAndStat();
+}
+function phev_saveRecord(){
+    let carNo=carSelectDom.value;
+    if(carNo==="__ADD__"){alert("请先下拉选择车辆，+新增车辆用来添加新车");return;}
+    let res = phev_calc();
+    if(!res){alert("请填写插混对应数据");return;}
+    let item={carNo:carNo,mode:"phev",time:new Date().toLocaleString(),data:res};
+    let list=base_getRecords();
+    list.unshift(item);
+    base_saveRecords(list);
+    phev_lastSelectCar = carNo;
+    phev_clearInput();
+    phev_renderTableAndStat();
+    saveBtn.classList.remove('flash-active');
+}
+function phev_clearCarRecords(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定清空【${sel}】插混所有记录（含维保记录）？不可恢复！`))return;
+    let list=base_getRecords().filter(i=>!(i.carNo===sel && i.mode==="phev"));
+    base_saveRecords(list);
+    repair_clearCar(sel);
+    phev_renderTableAndStat();
+}
+function phev_deleteCar(){
+    let sel=carSelectDom.value;
+    if(sel==="__ADD__")return;
+    if(!ui_dangerConfirm(`确定删除插混【${sel}】以及全部记录（含维保记录）？`))return;
+    let cars=base_getCarList().filter(c=>!(c.name===sel && c.type==="phev"));
+    base_saveCarList(cars);
+    let rec=base_getRecords().filter(r=>!(r.carNo===sel && r.mode==="phev"));
+    base_saveRecords(rec);
+    repair_purgeCarRepairs(sel);
+    remind_purgeCar(sel);
+    phev_lastSelectCar = "";
+    phev_fillSelect();
+    phev_renderTableAndStat();
+}
+function _hideAllWraps(){
+    document.getElementById('fuelWrap').classList.add('hide');
+    document.getElementById('evWrap').classList.add('hide');
+    document.getElementById('phevWrap').classList.add('hide');
+    document.getElementById('repairWrap').classList.add('hide');
+    document.getElementById('fuelTableWrap').classList.add('hide');
+    document.getElementById('evTableWrap').classList.add('hide');
+    document.getElementById('phevTableWrap').classList.add('hide');
+    document.getElementById('repairTitle').classList.add('hide');
+    document.getElementById('globalSaveRow').classList.add('hide');
+    document.getElementById('globalBtnGroup').classList.add('hide');
+}
+function placeGlobalStat(mode){
+    let bar=document.getElementById('globalTotalBar');
+    let title=document.getElementById('globalRecordTitle');
+    let row=title.parentElement;
+    if(mode==="repair"){
+        let slot=document.getElementById('repairStatSlot');
+        slot.appendChild(bar);
+        slot.appendChild(row);
+    }else{
+        let anchor=document.getElementById('statAnchor');
+        anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+        anchor.parentNode.insertBefore(row, bar.nextSibling);
+    }
+}
+// 顶部模式按钮：高亮当前选中项
+function markActiveMode(){
+    let btns=document.querySelectorAll('.mode-row button[data-mode]');
+    btns.forEach(b=>{
+        if(b.getAttribute('data-mode')===currentActiveMode) b.classList.add('mode-active');
+        else b.classList.remove('mode-active');
+    });
+}
+function switchToFuel(userClick){
+    currentActiveMode = "fuel";
+    markActiveMode();
+    saveBtn.classList.remove('flash-active');
+    _hideAllWraps();
+    placeGlobalStat("fuel");
+    document.getElementById('globalSaveRow').classList.remove('hide');
+    document.getElementById('globalBtnGroup').classList.remove('hide');
+    document.getElementById('fuelWrap').classList.remove('hide');
+    document.getElementById('fuelTableWrap').classList.remove('hide');
+    fuel_fillSelect();
+    fuel_renderTableAndStat();
+    if(userClick && typeof remind_checkScope==="function") remind_checkScope("fuel");
+}
+function switchToEv(userClick){
+    currentActiveMode = "ev";
+    markActiveMode();
+    saveBtn.classList.remove('flash-active');
+    _hideAllWraps();
+    placeGlobalStat("ev");
+    document.getElementById('globalSaveRow').classList.remove('hide');
+    document.getElementById('globalBtnGroup').classList.remove('hide');
+    document.getElementById('evWrap').classList.remove('hide');
+    document.getElementById('evTableWrap').classList.remove('hide');
+    ev_fillSelect();
+    ev_renderTableAndStat();
+    if(userClick && typeof remind_checkScope==="function") remind_checkScope("ev");
+}
+function switchToPhev(userClick){
+    currentActiveMode = "phev";
+    markActiveMode();
+    saveBtn.classList.remove('flash-active');
+    _hideAllWraps();
+    placeGlobalStat("phev");
+    document.getElementById('globalSaveRow').classList.remove('hide');
+    document.getElementById('globalBtnGroup').classList.remove('hide');
+    document.getElementById('phevWrap').classList.remove('hide');
+    document.getElementById('phevTableWrap').classList.remove('hide');
+    phev_fillSelect();
+    phev_renderTableAndStat();
+    if(userClick && typeof remind_checkScope==="function") remind_checkScope("phev");
+}
+function switchToRepair(userClick){
+    currentActiveMode = "repair";
+    markActiveMode();
+    saveBtn.classList.remove('flash-active');
+    _hideAllWraps();
+    placeGlobalStat("repair");
+    document.getElementById('repairWrap').classList.remove('hide');
+    document.getElementById('repairTitle').classList.remove('hide');
+    repair_fillSelect();
+    repair_renderTableAndStat();
+    if(userClick && typeof remind_checkScope==="function") remind_checkScope("repair");
+}
+function saveRecord(){
+    if(currentActiveMode === "fuel") fuel_saveRecord();
+    else if(currentActiveMode === "ev") ev_saveRecord();
+    else if(currentActiveMode === "phev") phev_saveRecord();
+    else if(currentActiveMode === "repair") repair_saveRecord();
+}
+/* ===== 危险操作：连续点击三次保护 + 确认弹窗（新增，不改动下方原有业务函数） ===== */
+let __dangerConfirmed=false;
+function ui_toast(msg){
+    let t=document.getElementById('uiToast');
+    if(!t) return;
+    t.innerText=msg; t.style.display='block';
+    clearTimeout(ui_toast._t);
+    ui_toast._t=setTimeout(()=>{ t.style.display='none'; },1800);
+}
+let _dangerOnOk=null;
+function dangerCancel(){ document.getElementById('dangerMask').style.display='none'; _dangerOnOk=null; }
+function dangerOk(){ let fn=_dangerOnOk; document.getElementById('dangerMask').style.display='none'; _dangerOnOk=null; if(fn)fn(); }
+function dangerAsk(title,html,onOk){
+    document.getElementById('dangerTitle').innerText=title;
+    document.getElementById('dangerMsg').innerHTML=html;
+    _dangerOnOk=onOk;
+    document.getElementById('dangerMask').style.display='flex';
+}
+function ui_dangerConfirm(msg){ return __dangerConfirmed ? true : confirm(msg); }
+function bindTripleClick(el,onTriple){
+    if(!el) return;
+    let clicks=0,resetTimer=null;
+    el.addEventListener('click',(e)=>{
+        e.preventDefault();
+        clicks++;
+        clearTimeout(resetTimer);
+        resetTimer=setTimeout(()=>{ clicks=0; },2500);
+        if(clicks<3){
+            ui_toast(`请连续点击三次（第 ${clicks}/3 次），谨慎操作：会清空车辆档案或记录，不可恢复`);
+        }else{
+            clicks=0;
+            clearTimeout(resetTimer);
+            onTriple();
+        }
+    });
+}
+document.getElementById('dangerOkBtn').addEventListener('click',dangerOk);
+bindTripleClick(document.getElementById('btnDelCar'),()=>{
+    dangerAsk('删除当前车辆',
+        '<span class="warn-line">⚠️ 此操作不可恢复！</span><br>将删除当前车辆档案及其全部能耗、维保记录。请确认已通过 JSON 备份好数据。是否继续删除？',
+        ()=>{ __dangerConfirmed=true; deleteCar(); __dangerConfirmed=false; });
+});
+bindTripleClick(document.getElementById('btnClearCar'),()=>{
+    dangerAsk('清空本车记录',
+        '<span class="warn-line">⚠️ 清空后不可恢复！</span><br>将保留车辆档案，但清空当前车辆的全部能耗/维保记录。请确认是否继续？',
+        ()=>{ __dangerConfirmed=true; clearCurrentCar(); __dangerConfirmed=false; });
+});
+function _fallbackCopyText(txt){
+    const ta=document.createElement("textarea");
+    ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand("copy"); alert("机器码已复制"); }
+    catch(e){ alert("复制失败，请手动复制机器码"); }
+    document.body.removeChild(ta);
+}
+function copyMachineCode(){
+    let txt=document.getElementById("authMacText").innerText.trim();
+    if(!txt||txt==="获取中…"){ alert("机器码尚未获取，请稍候"); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(()=>alert("机器码已复制"),()=>_fallbackCopyText(txt));
+    }else{
+        _fallbackCopyText(txt);
+    }
+}
+function clearCurrentCar(){
+    if(currentActiveMode === "fuel") fuel_clearCarRecords();
+    else if(currentActiveMode === "ev") ev_clearCarRecords();
+    else if(currentActiveMode === "phev") phev_clearCarRecords();
+    else if(currentActiveMode === "repair") repair_clearCarRecords();
+}
+function deleteCar(){
+    if(currentActiveMode === "fuel") fuel_deleteCar();
+    else if(currentActiveMode === "ev") ev_deleteCar();
+    else if(currentActiveMode === "phev") phev_deleteCar();
+    else if(currentActiveMode === "repair") repair_deleteCar();
+}
+function del(idx){
+    let list=base_getRecords();
+    list.splice(idx,1);
+    base_saveRecords(list);
+    if(currentActiveMode === "fuel") fuel_renderTableAndStat();
+    if(currentActiveMode === "ev") ev_renderTableAndStat();
+    if(currentActiveMode === "phev") phev_renderTableAndStat();
+}
+/* ===== 导出范围选择与导出/导入 ===== */
+let _pendingExportType = "excel";
+function openExportScope(type){
+    _pendingExportType = type || "excel";
+    if(_pendingExportType !== "json"){
+        if(!carSelectDom.value || carSelectDom.value === "__ADD__"){
+            alert("请先选择要导出的车辆");
+            return;
+        }
+    }
+    document.getElementById("exportScopeMask").style.display = "flex";
+}
+function closeExportScope(){
+    document.getElementById("exportScopeMask").style.display = "none";
+}
+function confirmExportScope(scope){
+    closeExportScope();
+    if(_pendingExportType === "excel") exportExcel(scope);
+    else if(_pendingExportType === "txt") exportTxt(scope);
+    else if(_pendingExportType === "json") exportJson(scope);
+}
+function _num(v){
+    const n = Number(v);
+    return isFinite(n) ? n : 0;
+}
+function _modeName(mode){
+    if(mode === "fuel") return "燃油车";
+    if(mode === "ev") return "新能源电车";
+    if(mode === "phev") return "新能源插混增程车";
+    return mode || "";
+}
+function _exportNames(scope){
+    const cars = base_getCarList();
+    if(scope === "current"){
+        const sel = carSelectDom.value;
+        if(!sel || sel === "__ADD__"){
+            alert("请先选择要导出的车辆");
+            return [];
+        }
+        return cars.filter(c => c.name === sel).map(c => c.name);
+    }
+    return cars.map(c => c.name);
+}
+function _recordsForExport(names){
+    const nameSet = new Set(names);
+    return base_getRecords().filter(r => nameSet.has(r.carNo));
+}
+function _repairsForExport(names){
+    const nameSet = new Set(names);
+    return base_getRepairs().filter(r => nameSet.has(r.carNo));
+}
+function _exportTimeStr(){
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mi = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+}
+function _csvCell(v){
+    v = String(v == null ? "" : v);
+    if(/[",\n]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
+    return v;
+}
+function _energyRecordText(item){
+    const d = item.data || {};
+    const lines = [];
+    if(item.mode === "phev"){
+        lines.push(`加油金额：${d.oilMoney||0}元，油价：${d.oilPrice||0}元/L，油量：${_num(d.oilVol).toFixed(2)}L，油里程：${_num(d.oilKm).toFixed(1)}km`);
+        lines.push(`充电金额：${d.eleMoney||0}元，电价：${d.elePrice||0}元/度，电量：${_num(d.eleVol).toFixed(2)}度，电里程：${_num(d.eleKm).toFixed(1)}km`);
+        lines.push(`油电总里程：${_num(d.totalKmVal).toFixed(1)}km，总花费：${_num(d.totalCostVal).toFixed(2)}元`);
+        if(d.oilCostPerKm != null) lines.push(`每公里油费：${_num(d.oilCostPerKm).toFixed(2)}元`);
+        if(d.eleCostPerKm != null) lines.push(`每公里电费：${_num(d.eleCostPerKm).toFixed(2)}元`);
+        if(d.oilPerKm != null) lines.push(`升/公里：${_num(d.oilPerKm).toFixed(4)} L/km`);
+        if(d.elePerKm != null) lines.push(`度/公里：${_num(d.elePerKm).toFixed(4)} 度/km`);
+        if(d.oil100 != null) lines.push(`百公里油耗：${_num(d.oil100).toFixed(2)} L/100km`);
+        if(d.ele100 != null) lines.push(`百公里电耗：${_num(d.ele100).toFixed(2)} 度/100km`);
+    }else{
+        lines.push(`金额：${d.money||0} 元`);
+        lines.push(`单价：${d.price||0}`);
+        lines.push(`里程：${_num(d.km).toFixed(1)}km`);
+        lines.push(`耗量：${_num(d.total).toFixed(2)}`);
+        if(d.costPerKm != null) lines.push(`每公里成本：${_num(d.costPerKm).toFixed(2)}元`);
+        if(d.perKm != null) lines.push(`每公里耗量：${_num(d.perKm).toFixed(4)}`);
+        if(d.per100km != null) lines.push(`百公里耗量：${_num(d.per100km).toFixed(2)}`);
+    }
+    return lines.join("\n");
+}
+function exportExcel(scope){
+    scope = scope || "current";
+    const names = _exportNames(scope);
+    if(!names.length) return;
+    const records = _recordsForExport(names);
+    const repairs = _repairsForExport(names);
+    const carNo = carSelectDom.value;
+    let csv = "车牌,类型,记录日期,金额,单价,里程,耗量,每公里成本,每单位/公里,百公里耗量\n";
+    records.forEach(v => {
+        const d = v.data || {};
+        const money = d.money || d.oilMoney || d.totalCostVal || "";
+        const price = d.price || d.oilPrice || d.elePrice || "";
+        const km = d.km || d.oilKm || d.totalKmVal || "";
+        const total = d.total || d.oilVol || d.eleVol || "";
+        const costPerKm = d.costPerKm || d.oilCostPerKm || d.eleCostPerKm || "";
+        const perKm = d.perKm || d.oilPerKm || d.elePerKm || "";
+        const per100 = d.per100km || d.oil100 || d.ele100 || "";
+        csv += [v.carNo, _modeName(v.mode), _fmtTime(v.time), money, price, km, total, costPerKm, perKm, per100].map(_csvCell).join(",") + "\n";
+    });
+    if(repairs.length > 0){
+        csv += "\n维保记录\n车牌,日期,维保项目,仪表里程,维保费用,备注\n";
+        repairs.forEach(r => {
+            csv += [r.carNo, _fmtTime(r.time), r.item, r.mileage || "", Number(r.money || 0).toFixed(2), r.note || ""].map(_csvCell).join(",") + "\n";
+        });
+    }
+    base_downloadFile("\uFEFF" + csv, _exportFileBase(scope, "csv"), "text/csv");
+}
+function exportTxt(scope){
+    scope = scope || "current";
+    const names = _exportNames(scope);
+    if(!names.length) return;
+    const records = _recordsForExport(names);
+    const repairs = _repairsForExport(names);
+    const cars = base_getCarList();
+    const exportTime = _exportTimeStr();
+    let txt = "车辆能耗维保记录汇总\n";
+    txt += `导出范围：${scope === "all" ? "全部车辆" : "当前车辆"}（${names.filter(Boolean).join("、") || "未选择车辆"}）\n`;
+    txt += `导出时间：${exportTime}\n能耗记录：${records.length} 条｜维保记录：${repairs.length} 条\n----------------------------------------\n`;
+    let sumKm = 0, sumOil = 0, sumEle = 0, sumOilMoney = 0, sumEleMoney = 0, repairSum = 0;
+    names.forEach(carNo => {
+        if(!carNo) return;
+        const carRecords = records.filter(r => r.carNo === carNo);
+        const carRepairs = repairs.filter(r => r.carNo === carNo);
+        if(carRecords.length === 0 && carRepairs.length === 0) return;
+        txt += `\n【${carNo}】\n`;
+        txt += `能耗记录：${carRecords.length} 条｜维保记录：${carRepairs.length} 条\n`;
+        carRecords.forEach(item => {
+            const d = item.data || {};
+            txt += `日期：${_fmtTime(item.time)}\n`;
+            txt += _energyRecordText(item) + "\n";
+            txt += "----------------------------------------\n";
+            if(item.mode === "fuel"){
+                sumKm += _num(d.km); sumOil += _num(d.total); sumOilMoney += _num(d.money);
+            }else if(item.mode === "ev"){
+                sumKm += _num(d.km); sumEle += _num(d.total); sumEleMoney += _num(d.money);
+            }else if(item.mode === "phev"){
+                sumOil += _num(d.oilVol); sumEle += _num(d.eleVol);
+                sumOilMoney += _num(d.oilMoney); sumEleMoney += _num(d.eleMoney);
+                sumKm += _num(d.oilKm) + _num(d.eleKm);
+            }
+        });
+        if(carRepairs.length > 0){
+            txt += "维保记录\n";
+            carRepairs.forEach(r => {
+                repairSum += _num(r.money);
+                txt += `日期：${_fmtTime(r.time)}\n项目：${r.item}\n里程：${r.mileage || "--"} km\n费用：${_num(r.money).toFixed(2)} 元\n备注：${r.note || "--"}\n`;
+                txt += "----------------------------------------\n";
+            });
+        }
+    });
+    txt += "\n汇总统计\n";
+    txt += `总行驶里程：${sumKm.toFixed(1)} km\n`;
+    txt += `总加油量：${sumOil.toFixed(2)} L，总充电量：${sumEle.toFixed(2)} 度\n`;
+    txt += `总油费：${sumOilMoney.toFixed(2)}元，总电费：${sumEleMoney.toFixed(2)}元\n`;
+    txt += `维保总费用：${repairSum.toFixed(2)}元\n`;
+    txt += `车辆总支出：${(sumOilMoney + sumEleMoney + repairSum).toFixed(2)}元\n`;
+    txt += "\n";
+    base_downloadFile(txt, _exportFileBase(scope, "txt"), "text/plain");
+}
+function exportJson(scope){
+    scope = scope || "current";
+    let cars = base_getCarList();
+    let records = base_getRecords();
+    let repairs = base_getRepairs();
+    let remind = remind_getSettings() || {};
+    let fileName;
+    if(scope === "current"){
+        const sel = carSelectDom.value;
+        if(!sel || sel === "__ADD__"){
+            alert("请先选择要导出的车辆");
+            return;
+        }
+        cars = cars.filter(c => c.name === sel);
+        records = records.filter(r => r.carNo === sel);
+        repairs = repairs.filter(r => r.carNo === sel);
+        const remindOne = remind_getOne(sel);
+        remind = {};
+        remind[sel] = remindOne;
+        fileName = `${sel}_备份.json`;
+    }else{
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        const h = String(now.getHours()).padStart(2, "0");
+        const mi = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        fileName = `全部备份_${y}-${m}-${d}_${h}-${mi}-${ss}.json`;
+    }
+    const data = {cars:cars, records:records, repairs:repairs, remind:remind};
+    base_downloadFile(JSON.stringify(data, null, 2), _exportFileBase(scope, "json"), "application/json");
+}
+/* ===== 导入备份：安卓端可正常调起文件选择器（保留原有合并去重逻辑） ===== */
+let _importInput = null;
+function _getImportInput(){
+    if(_importInput && _importInput.parentNode) return _importInput;
+    let input=document.createElement('input');
+    input.type='file';
+    /* 安卓 WebView 里 accept 写 .json 会被当成拍照意图，改成通配才会弹出文件管理器 */
+    input.setAttribute('accept','*/*');
+    input.style.position='fixed';
+    input.style.left='-9999px';
+    input.style.top='-9999px';
+    input.style.width='1px';
+    input.style.height='1px';
+    input.style.opacity='0';
+    document.body.appendChild(input);
+    input.addEventListener('change',function(e){
+        let f=e.target.files && e.target.files[0];
+        if(!f) return;
+        _handleImportFile(f);
+        try{ input.value=''; }catch(err){}
+    });
+    _importInput=input;
+    return input;
+}
+function _handleImportFile(f){
+    let reader=new FileReader();
+    reader.onload=function(evt){
+        let text=String(evt.target.result||"").replace(/^\uFEFF/,"");
+        try{
+            let d=JSON.parse(text);
+            if(!d.cars || !d.records){
+                alert("备份格式不兼容");
+                return;
+            }
+            const oldCars = base_getCarList();
+            const oldRecords = base_getRecords();
+            const oldRepairs = base_getRepairs();
+            const oldRemind = remind_getSettings();
+            const mergedCars = _mergeUniqueList(oldCars, d.cars, _carUniqueKey);
+            const mergedRecords = _mergeUniqueList(oldRecords, d.records, _recordUniqueKey);
+            const mergedRepairs = _mergeUniqueList(oldRepairs, d.repairs || [], _repairUniqueKey);
+            const mergedRemind = _mergeRemindSettings(oldRemind, d.remind || {});
+            base_saveCarList(mergedCars.list);
+            base_saveRecords(mergedRecords.list);
+            base_saveRepairs(mergedRepairs.list);
+            remind_saveSettings(mergedRemind);
+            if(currentActiveMode === "fuel") fuel_renderTableAndStat();
+            if(currentActiveMode === "ev") ev_renderTableAndStat();
+            if(currentActiveMode === "phev") phev_renderTableAndStat();
+            if(currentActiveMode === "repair") repair_renderTableAndStat();
+            alert(`导入成功！新增：车辆 ${mergedCars.added} 条、能耗记录 ${mergedRecords.added} 条、维保记录 ${mergedRepairs.added} 条；重复跳过：车辆 ${mergedCars.dup} 条、能耗记录 ${mergedRecords.dup} 条、维保记录 ${mergedRepairs.dup} 条。`);
+        }catch(err){
+            alert("文件解析失败，请选择正确的json备份文件");
+        }
+    };
+    reader.onerror=function(){ alert("读取文件失败，请重试"); };
+    reader.readAsText(f,"utf-8");
+}
+function importJson(){
+    _getImportInput().click();
+}
+/* 禁用数字输入框的鼠标滚轮与上下方向键调整，仅允许手动输入 */
+document.addEventListener('wheel',function(e){
+    if(e.target && e.target.tagName==='INPUT' && e.target.type==='number'){
+        e.preventDefault();
+        e.target.blur();
+    }
+},{passive:false});
+document.addEventListener('keydown',function(e){
+    if(e.target && e.target.tagName==='INPUT' && e.target.type==='number' && (e.key==='ArrowUp'||e.key==='ArrowDown')){
+        e.preventDefault();
+    }
+});
+/* ==================== 云同步模块（Supabase REST） ====================
+   设计原则：
+   1) 不登录时，所有逻辑与原来完全一致，数据只在 localStorage。
+   2) 登录后，本地仍是主存储，云端做备份 + 双向合并，原有计算全部读本地。
+   3) 合并规则：按内容去重取并集，用“墓碑”记录删除，绝不用云端整体覆盖本机。
+   ================================================================= */
+const SYNC_CFG_KEY = "vs_sync_cfg";
+const SYNC_SESSION_KEY = "vs_sync_session";
+const SYNC_DEL_KEY = "vs_sync_deleted";
+const SYNC_TABLE = "vehicle_sync";
+
+let _syncSession = null;
+let _syncBusy = false;
+let _syncApplying = false;
+let _syncTimer = null;
+let _syncLast = {cars: [], records: [], repairs: []};
+let _syncLastErr = "";
+
+/* ---------- 基础读写 ---------- */
+/* 预置云服务地址与公钥（可在“云服务设置”里改成自己的项目） */
+const SYNC_DEFAULT_URL = "https://dcygrzzkrrehglowlrka.supabase.co";
+const SYNC_DEFAULT_KEY = "sb_publishable_QFfEkKWgB2nOohJtXAiP6w_YiynETGE";
+
+function _syncCfg(){
+    let o = {};
+    try{ o = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || "{}") || {}; }catch(e){ o = {}; }
+    if(!o.url || !/^https?:\/\//i.test(String(o.url))) o.url = SYNC_DEFAULT_URL;
+    if(!o.key) o.key = SYNC_DEFAULT_KEY;
+    return o;
+}
+function _syncCfgSave(o){
+    try{ localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(o)); }catch(e){}
+}
+function _syncSessionLoad(){
+    try{ _syncSession = JSON.parse(localStorage.getItem(SYNC_SESSION_KEY) || "null"); }catch(e){ _syncSession = null; }
+    return _syncSession;
+}
+function _syncSessionSave(){
+    try{
+        if(_syncSession) localStorage.setItem(SYNC_SESSION_KEY, JSON.stringify(_syncSession));
+        else localStorage.removeItem(SYNC_SESSION_KEY);
+    }catch(e){}
+}
+function _syncDelLoad(){
+    try{
+        let o = JSON.parse(localStorage.getItem(SYNC_DEL_KEY) || "{}") || {};
+        return {cars: o.cars || {}, records: o.records || {}, repairs: o.repairs || {}};
+    }catch(e){ return {cars: {}, records: {}, repairs: {}}; }
+}
+function _syncDelSave(o){
+    try{ localStorage.setItem(SYNC_DEL_KEY, JSON.stringify(o)); }catch(e){}
+}
+
+/* ---------- 唯一键 ---------- */
+function _syncKeyCar(c){ return String((c && c.name) || ""); }
+/* 时间/数字归一：2026/11/27 19:00:25 与 2026-11-27 19:00:25 视为同一时间；100 与 "100"、"100.0" 视为同一数值 */
+function _syncNormTime(t){ return String(t == null ? "" : t).replace(/[^0-9]/g, ""); }
+function _syncNormNum(v){
+    if(v === null || v === undefined || v === "") return "";
+    let n = Number(v);
+    if(!isFinite(n)) return String(v).trim();
+    return String(Math.round(n * 1e6) / 1e6);
+}
+function _syncKeyRec(r){
+    if(!r) return "";
+    let d = r.data || {};
+    let parts = Object.keys(d)
+        .filter(function(k){ return !/^(id|_id|uid|uuid|ts|time|createdAt|updatedAt)$/i.test(k); })
+        .sort()
+        .map(function(k){
+            let v = d[k];
+            if(v && typeof v === "object") return k + "=" + JSON.stringify(v);
+            return k + "=" + _syncNormNum(v);
+        });
+    return [r.carNo || "", r.mode || "", _syncNormTime(r.time), parts.join("&")].join("\u0001");
+}
+function _syncKeyRep(r){
+    if(!r) return "";
+    return [r.carNo || "", _syncNormTime(r.time), r.item || "",
+            _syncNormNum(r.money), _syncNormNum(r.mileage),
+            String(r.note == null ? "" : r.note).trim()].join("\u0001");
+}
+/* 旧版键（兼容升级前已写入的删除墓碑） */
+function _syncKeyRecOld(r){
+    if(!r) return "";
+    return [r.carNo || "", r.mode || "", r.time || "", JSON.stringify(r.data || {})].join("\u0001");
+}
+function _syncKeyRepOld(r){
+    if(!r) return "";
+    return [r.carNo || "", r.time || "", r.item || "", r.money == null ? "" : r.money,
+            r.mileage == null ? "" : r.mileage, r.note || ""].join("\u0001");
+}
+
+/* ---------- 快照 ---------- */
+function _syncSnapshot(){
+    _syncLast = {
+        cars: base_getCarList() || [],
+        records: base_getRecords() || [],
+        repairs: base_getRepairs() || []
+    };
+}
+
+/* ---------- 网络请求 ---------- */
+function _syncApi(path, options){
+    let cfg = _syncCfg();
+    if(!cfg.url || !cfg.key) return Promise.reject(new Error("未配置云服务地址或密钥"));
+    let opt = options || {};
+    let headers = opt.headers || {};
+    headers["apikey"] = cfg.key;
+    headers["Content-Type"] = "application/json";
+    if(opt.token) headers["Authorization"] = "Bearer " + opt.token;
+    else if(_syncSession && _syncSession.access_token) headers["Authorization"] = "Bearer " + _syncSession.access_token;
+    let base = String(cfg.url).replace(/\/+$/, "");
+    return fetch(base + path, {
+        method: opt.method || "GET",
+        headers: headers,
+        body: opt.body ? (typeof opt.body === "string" ? opt.body : JSON.stringify(opt.body)) : undefined
+    }).then(function(res){
+        return res.text().then(function(txt){
+            let data = null;
+            try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = txt; }
+            if(!res.ok){
+                let msg = (data && (data.msg || data.message || data.error_description || data.error)) || ("请求失败(" + res.status + ")");
+                let err = new Error(msg);
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        });
+    });
+}
+
+/* ---------- 登录态 ---------- */
+function _syncApplyAuthResult(d, email){
+    if(!d || !d.access_token) throw new Error("登录失败：未返回令牌");
+    _syncSession = {
+        access_token: d.access_token,
+        refresh_token: d.refresh_token,
+        expires_at: Date.now() + (Number(d.expires_in || 3600) * 1000),
+        uid: (d.user && d.user.id) || "",
+        email: (d.user && d.user.email) || email || ""
+    };
+    _syncSessionSave();
+}
+function _syncEnsureToken(){
+    if(!_syncSession) return Promise.reject(new Error("未登录"));
+    if(_syncSession.expires_at && Date.now() < _syncSession.expires_at - 60000) return Promise.resolve(_syncSession);
+    if(!_syncSession.refresh_token) return Promise.reject(new Error("登录已过期，请重新登录"));
+    return _syncApi("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        token: "",
+        body: {refresh_token: _syncSession.refresh_token}
+    }).then(function(d){
+        _syncApplyAuthResult(d, _syncSession.email);
+        return _syncSession;
+    });
+}
+
+/* ---------- 云端读写 ---------- */
+function _syncPull(){
+    return _syncEnsureToken().then(function(s){
+        return _syncApi("/rest/v1/" + SYNC_TABLE + "?select=data,updated_at&user_id=eq." + encodeURIComponent(s.uid), {method: "GET"});
+    }).then(function(rows){
+        if(Array.isArray(rows) && rows.length && rows[0].data) return rows[0].data;
+        return null;
+    });
+}
+function _syncPush(payload){
+    return _syncEnsureToken().then(function(s){
+        return _syncApi("/rest/v1/" + SYNC_TABLE, {
+            method: "POST",
+            headers: {"Prefer": "resolution=merge-duplicates,return=minimal"},
+            body: [{user_id: s.uid, data: payload, updated_at: new Date().toISOString()}]
+        });
+    });
+}
+
+/* ---------- 合并 ---------- */
+function _syncMergeList(localArr, cloudArr, keyFn, tomb, altKeyFn){
+    let out = [], seen = {};
+    function keysOf(item){
+        let ks = [];
+        try{ ks.push(keyFn(item)); }catch(e){}
+        if(altKeyFn){ try{ ks.push(altKeyFn(item)); }catch(e){} }
+        return ks.filter(function(k){ return !!k; });
+    }
+    function push(arr){
+        (arr || []).forEach(function(item){
+            let ks = keysOf(item);
+            if(!ks.length) return;
+            for(let i = 0; i < ks.length; i++){ if(seen[ks[i]]) return; }
+            if(tomb){ for(let i = 0; i < ks.length; i++){ if(tomb[ks[i]]) return; } }
+            ks.forEach(function(k){ seen[k] = 1; });
+            out.push(item);
+        });
+    }
+    push(localArr);
+    push(cloudArr);
+    return out;
+}
+function _syncMergeDeleted(a, b){
+    let out = {cars: {}, records: {}, repairs: {}};
+    ["cars", "records", "repairs"].forEach(function(k){
+        let src = Object.assign({}, (a && a[k]) || {}, (b && b[k]) || {});
+        out[k] = src;
+    });
+    return out;
+}
+function _syncBuildMerged(cloud){
+    let localCars = base_getCarList() || [];
+    let localRecs = base_getRecords() || [];
+    let localReps = base_getRepairs() || [];
+    let localRemind = (typeof remind_getSettings === "function" ? (remind_getSettings() || {}) : {});
+    let tomb = _syncMergeDeleted(_syncDelLoad(), (cloud && cloud.deleted) || {});
+
+    let cars = _syncMergeList(localCars, (cloud && cloud.cars) || [], _syncKeyCar, tomb.cars);
+    let records = _syncMergeList(localRecs, (cloud && cloud.records) || [], _syncKeyRec, tomb.records, _syncKeyRecOld);
+    let repairs = _syncMergeList(localReps, (cloud && cloud.repairs) || [], _syncKeyRep, tomb.repairs, _syncKeyRepOld);
+
+    let remind = Object.assign({}, (cloud && cloud.remind) || {}, localRemind || {});
+
+    return {cars: cars, records: records, repairs: repairs, remind: remind, deleted: tomb, updated_at: new Date().toISOString()};
+}
+function _syncWriteLocal(m){
+    _syncApplying = true;
+    try{
+        base_saveCarList(m.cars);
+        base_saveRecords(m.records);
+        base_saveRepairs(m.repairs);
+        if(typeof remind_saveSettings === "function" && m.remind) remind_saveSettings(m.remind);
+        _syncDelSave(m.deleted || {cars: {}, records: {}, repairs: {}});
+    }finally{
+        _syncApplying = false;
+    }
+    _syncSnapshot();
+    _syncReRender();
+}
+function _syncReRender(){
+    try{
+        if(currentActiveMode === "fuel"){ fuel_fillSelect(); fuel_renderTableAndStat(); }
+        else if(currentActiveMode === "ev"){ ev_fillSelect(); ev_renderTableAndStat(); }
+        else if(currentActiveMode === "phev"){ phev_fillSelect(); phev_renderTableAndStat(); }
+        else if(currentActiveMode === "repair"){ repair_fillSelect(); repair_renderTableAndStat(); }
+    }catch(e){}
+}
+
+/* ---------- 同步主流程 ---------- */
+function _syncSetStatus(text, cls){
+    let t = document.getElementById("syncStatusText");
+    let d = document.getElementById("syncDot");
+    if(t) t.innerText = text;
+    if(d){ d.className = "sync-dot" + (cls ? " " + cls : ""); }
+    let st = document.getElementById("syncUserState");
+    if(st) st.innerText = text;
+}
+function syncNow(silent){
+    if(!_syncSession) return Promise.resolve(false);
+    if(_syncBusy) return Promise.resolve(false);
+    _syncBusy = true;
+    _syncSetStatus("正在同步…", "syncing");
+    return _syncPull().then(function(cloud){
+        let merged = _syncBuildMerged(cloud);
+        _syncWriteLocal(merged);
+        return _syncPush(merged).then(function(){
+            _syncLastErr = "";
+            _syncSetStatus("已同步 " + _syncTimeLabel(), "on");
+            return true;
+        });
+    }).catch(function(err){
+        _syncLastErr = (err && err.message) || "同步失败";
+        _syncSetStatus("同步失败：" + _syncLastErr, "err");
+        if(!silent) alert("同步失败：" + _syncLastErr);
+        try{
+            if(err && err.status === 401){ _syncSession = null; _syncSessionSave(); _syncRenderPanel(); }
+        }catch(e){}
+        return false;
+    }).then(function(r){
+        _syncBusy = false;
+        return r;
+    });
+}
+function _syncTimeLabel(){
+    let d = new Date();
+    let p = function(n){ return String(n).padStart(2, "0"); };
+    return p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function _syncSchedulePush(){
+    if(!_syncSession) return;
+    if(_syncApplying) return;
+    if(_syncTimer) clearTimeout(_syncTimer);
+    _syncTimer = setTimeout(function(){ _syncTimer = null; syncNow(true); }, 1200);
+}
+
+/* ---------- 保存钩子：统计删除 + 触发上传 ---------- */
+function _syncHookSave(kind, newList){
+    if(_syncApplying) return;
+    let prev = _syncLast[kind] || [];
+    let keyFn = kind === "cars" ? _syncKeyCar : (kind === "records" ? _syncKeyRec : _syncKeyRep);
+    let tomb = _syncDelLoad();
+    let prevMap = {}, nextMap = {};
+    prev.forEach(function(it){ let k = keyFn(it); if(k) prevMap[k] = 1; });
+    (newList || []).forEach(function(it){ let k = keyFn(it); if(k) nextMap[k] = 1; });
+    let changed = false;
+    Object.keys(prevMap).forEach(function(k){
+        if(!nextMap[k] && !tomb[kind][k]){ tomb[kind][k] = 1; changed = true; }
+    });
+    Object.keys(nextMap).forEach(function(k){
+        if(tomb[kind][k]){ delete tomb[kind][k]; changed = true; }
+    });
+    if(changed) _syncDelSave(tomb);
+    _syncLast[kind] = (newList || []).slice();
+    _syncSchedulePush();
+}
+(function _syncInstallHooks(){
+    try{
+        const oCars = base_saveCarList, oRecs = base_saveRecords, oReps = base_saveRepairs;
+        base_saveCarList = function(list){ oCars(list); _syncHookSave("cars", list); };
+        base_saveRecords = function(list){ oRecs(list); _syncHookSave("records", list); };
+        base_saveRepairs = function(list){ oReps(list); _syncHookSave("repairs", list); };
+    }catch(e){}
+})();
+
+/* ---------- 面板交互 ---------- */
+let _syncTab = "login";
+function sync_openPanel(){
+    _syncRenderPanel();
+    let m = document.getElementById("syncMask");
+    if(m) m.style.display = "flex";
+}
+function sync_closePanel(){
+    let m = document.getElementById("syncMask");
+    if(m) m.style.display = "none";
+}
+function sync_switchTab(t){
+    _syncTab = t === "reg" ? "reg" : "login";
+    document.getElementById("syncTabLogin").className = _syncTab === "login" ? "on" : "";
+    document.getElementById("syncTabReg").className = _syncTab === "reg" ? "on" : "";
+    document.getElementById("syncSubmitBtn").innerText = _syncTab === "reg" ? "注册并登录" : "登录";
+    _syncMsg("");
+}
+function sync_toggleCfg(){
+    let v = document.getElementById("syncCfgView");
+    if(!v) return;
+    let show = v.style.display === "none";
+    v.style.display = show ? "block" : "none";
+    if(show){
+        let c = _syncCfg();
+        document.getElementById("syncUrl").value = c.url || "";
+        document.getElementById("syncKey").value = c.key || "";
+    }
+}
+function sync_saveCfg(){
+    let url = (document.getElementById("syncUrl").value || "").trim();
+    let key = (document.getElementById("syncKey").value || "").trim();
+    if(!/^https?:\/\//i.test(url)){ _syncMsg("请填写完整项目地址，以 https:// 开头"); return; }
+    if(!key){ _syncMsg("请填写 anon public key"); return; }
+    _syncCfgSave({url: url.replace(/\/+$/, ""), key: key});
+    _syncMsg("设置已保存，可以注册/登录了", true);
+}
+function _syncMsg(text, ok){
+    let el = document.getElementById("syncMsg");
+    if(!el) return;
+    el.innerText = text || "";
+    el.className = "sync-msg" + (ok ? " ok" : "");
+}
+function _syncRenderPanel(){
+    let loginView = document.getElementById("syncLoginView");
+    let userView = document.getElementById("syncUserView");
+    let btn = document.getElementById("syncActionBtn");
+    let has = !!_syncSession;
+    if(loginView) loginView.style.display = has ? "none" : "block";
+    if(userView) userView.style.display = has ? "block" : "none";
+    if(btn) btn.innerText = has ? "云同步已开启" : "登录云同步";
+    if(has){
+        let e = document.getElementById("syncUserEmail");
+        if(e) e.innerText = _syncSession.email || "已登录";
+        let st = document.getElementById("syncUserState");
+        if(st) st.innerText = _syncLastErr ? ("同步失败：" + _syncLastErr) : "已开启云同步，记录会自动上传";
+        _syncSetStatus("云同步已开启（" + (_syncSession.email || "") + "）", "on");
+    }else{
+        _syncSetStatus("单机本地模式（记录仅保存在本机）", "");
+    }
+    sync_switchTab(_syncTab);
+}
+function sync_submit(){
+    let cfg = _syncCfg();
+    if(!cfg.url || !cfg.key){
+        _syncMsg("请先展开下方「云服务设置」填写项目地址和密钥");
+        return;
+    }
+    let email = (document.getElementById("syncEmail").value || "").trim();
+    let pwd = (document.getElementById("syncPwd").value || "").trim();
+    if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ _syncMsg("请填写正确的邮箱账号"); return; }
+    if(pwd.length < 6){ _syncMsg("密码至少 6 位"); return; }
+    let btn = document.getElementById("syncSubmitBtn");
+    btn.disabled = true;
+    let old = btn.innerText;
+    btn.innerText = _syncTab === "reg" ? "注册中…" : "登录中…";
+    let done = function(){ btn.disabled = false; btn.innerText = old; };
+
+    let p;
+    if(_syncTab === "reg"){
+        p = _syncApi("/auth/v1/signup", {method: "POST", body: {email: email, password: pwd}, token: ""})
+            .then(function(d){
+                if(d && d.access_token){ _syncApplyAuthResult(d, email); return; }
+                /* 项目开启了邮箱验证：注册后自动尝试登录 */
+                return _syncApi("/auth/v1/token?grant_type=password", {method: "POST", body: {email: email, password: pwd}, token: ""})
+                    .then(function(t){ _syncApplyAuthResult(t, email); })
+                    .catch(function(){
+                        throw new Error("注册成功，但项目开启了邮箱验证。请到 Supabase → Authentication → Sign In / Providers 关闭 Confirm email 后再登录");
+                    });
+            });
+    }else{
+        p = _syncApi("/auth/v1/token?grant_type=password", {method: "POST", body: {email: email, password: pwd}, token: ""})
+            .then(function(t){ _syncApplyAuthResult(t, email); });
+    }
+    p.then(function(){
+        _syncMsg("登录成功，正在合并云端记录…", true);
+        _syncRenderPanel();
+        return syncNow(false);
+    }).then(function(){
+        done();
+        _syncRenderPanel();
+        let m = document.getElementById("syncMask");
+        if(m) m.style.display = "none";
+        alert("云同步已开启：本机与云端记录已合并完成。\n之后新增/修改/删除都会自动同步。");
+    }).catch(function(err){
+        done();
+        _syncMsg((err && err.message) || "操作失败");
+    });
+}
+function sync_manual(){
+    if(!_syncSession){ sync_openPanel(); return; }
+    _syncSetStatus("正在同步…", "syncing");
+    syncNow(false).then(function(ok){
+        _syncRenderPanel();
+        if(ok) alert("同步完成，记录已合并。");
+    });
+}
+function sync_logout(){
+    if(!confirm("退出登录后回到单机本地模式？\n本机已有记录会全部保留，不会删除。")) return;
+    _syncSession = null;
+    _syncSessionSave();
+    if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer = null; }
+    _syncRenderPanel();
+    let m = document.getElementById("syncMask");
+    if(m) m.style.display = "none";
+    alert("已退出云同步，切换为单机本地模式。");
+}
+
+/* ---------- 启动 ---------- */
+function _syncBoot(){
+    _syncSnapshot();
+    if(_syncSessionLoad()){
+        _syncRenderPanel();
+        _syncSetStatus("云同步已开启，正在同步…", "syncing");
+        setTimeout(function(){ syncNow(true); }, 800);
+    }else{
+        _syncRenderPanel();
+    }
+    document.addEventListener("visibilitychange", function(){
+        if(_syncSession && document.visibilityState === "visible"){
+            if(!_syncTimer) syncNow(true);
+        }
+    });
+    if(typeof document.addEventListener === "function"){
+        document.addEventListener("resume", function(){ if(_syncSession) syncNow(true); }, false);
+    }
+}
+
+
+carSelectDom.onchange = handleCarSelectChange;
+initRecordFilter();
+switchToFuel();
+_syncBoot();
+// 启动后弹出保养 / 年审 / 保险到期提醒（有待办才显示）
+remind_showAlert();
+</script>
+</body>
+</html>
